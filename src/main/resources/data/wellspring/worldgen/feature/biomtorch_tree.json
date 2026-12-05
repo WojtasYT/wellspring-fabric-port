@@ -1,0 +1,53 @@
+﻿{
+    "minimum_size":  {
+                         "upper_size":  1,
+                         "lower_size":  0,
+                         "limit":  1,
+                         "type":  "minecraft:two_layers_feature_size"
+                     },
+    "trunk_provider":  {
+                           "id":  "wellspring:drzewo_siftowe_wood"
+                       },
+    "foliage_placer":  {
+                           "radius":  2,
+                           "offset":  0,
+                           "height":  3,
+                           "type":  "minecraft:blob_foliage_placer"
+                       },
+    "type":  "minecraft:tree",
+    "ignore_vines":  true,
+    "decorators":  [
+                       {
+                           "type":  "wellspring:biomtorch_tree_trunk_decorator"
+                       },
+                       {
+                           "type":  "wellspring:biomtorch_tree_leave_decorator"
+                       }
+                   ],
+    "trunk_placer":  {
+                         "height_rand_a":  2,
+                         "height_rand_b":  0,
+                         "type":  "minecraft:straight_trunk_placer",
+                         "base_height":  10
+                     },
+    "below_trunk_provider":  {
+                                 "type":  "minecraft:rule_based",
+                                 "rules":  [
+                                               {
+                                                   "if_true":  {
+                                                                   "predicate":  {
+                                                                                     "tag":  "minecraft:cannot_replace_below_tree_trunk",
+                                                                                     "type":  "minecraft:matching_block_tag"
+                                                                                 },
+                                                                   "type":  "minecraft:not"
+                                                               },
+                                                   "then":  {
+                                                                "id":  "wellspring:czerwonysculk"
+                                                            }
+                                               }
+                                           ]
+                             },
+    "foliage_provider":  {
+                             "id":  "wellspring:drzewo_siftowe_leaves"
+                         }
+}

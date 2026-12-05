@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "planks",
+  "category": "building",
+  "ingredients": [
+    "#wellspring:drzewo_siftowe_logs"
+  ],
+  "result": {
+    "id": "wellspring:drzewo_siftowe_planks",
+    "count": 4
+  }
+}

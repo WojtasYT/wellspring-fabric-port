@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "wellspring:block/thesift_portal_ew"
+    },
+    "axis=x": {
+      "model": "wellspring:block/thesift_portal_ns"
+    }
+  }
+}

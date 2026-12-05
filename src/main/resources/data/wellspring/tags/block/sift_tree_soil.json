@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "wellspring:czerwonysculk",
+    "wellspring:clearsculk",
+    "wellspring:zdrowysculk",
+    {
+      "id": "wellspring:pinksiftgrassblock",
+      "required": false
+    },
+    {
+      "id": "wellspring:pinksiftdefaultblock",
+      "required": false
+    }
+  ]
+}

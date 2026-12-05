@@ -1,0 +1,31 @@
+{
+  "_fv": 92,
+  "_type": "recipe",
+  "definition": {
+    "recipeType": "Crafting",
+    "recipeRetstackSize": 3,
+    "group": "bark",
+    "unlockingItems": [
+      "CUSTOM:StrippedDrzewoSiftoweLog"
+    ],
+    "cookingBookCategory": "MISC",
+    "xpReward": 0.0,
+    "cookingTime": 200,
+    "craftingBookCategory": "BUILDING",
+    "recipeShapeless": false,
+    "recipeSlots": [
+      "CUSTOM:StrippedDrzewoSiftoweLog",
+      "CUSTOM:StrippedDrzewoSiftoweLog",
+      "",
+      "CUSTOM:StrippedDrzewoSiftoweLog",
+      "CUSTOM:StrippedDrzewoSiftoweLog",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "recipeReturnStack": "CUSTOM:StrippedDrzewoSiftoweWood",
+    "name": "stripped_drzewo_siftowe_wood_recipe",
+    "namespace": "mod"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "_fv": 92,
+  "_type": "recipe",
+  "definition": {
+    "recipeType": "Crafting",
+    "recipeRetstackSize": 1,
+    "group": "wooden_fence_gate",
+    "unlockingItems": [
+      "CUSTOM:DrzewoSiftowePlanks"
+    ],
+    "cookingBookCategory": "MISC",
+    "xpReward": 0.0,
+    "cookingTime": 200,
+    "craftingBookCategory": "REDSTONE",
+    "recipeShapeless": false,
+    "recipeSlots": [
+      "",
+      "",
+      "",
+      "Items.STICK",
+      "CUSTOM:DrzewoSiftowePlanks",
+      "Items.STICK",
+      "Items.STICK",
+      "CUSTOM:DrzewoSiftowePlanks",
+      "Items.STICK"
+    ],
+    "recipeReturnStack": "CUSTOM:DrzewoSiftoweFenceGate",
+    "name": "drzewo_siftowe_fence_gate_recipe",
+    "namespace": "mod"
+  }
+}

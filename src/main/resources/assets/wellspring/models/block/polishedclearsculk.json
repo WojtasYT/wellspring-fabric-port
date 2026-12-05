@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "down": "wellspring:block/clearsculk-polished",
+    "up": "wellspring:block/clearsculk-polished",
+    "north": "wellspring:block/clearsculk-polished",
+    "east": "wellspring:block/clearsculk-polished",
+    "south": "wellspring:block/clearsculk-polished",
+    "west": "wellspring:block/clearsculk-polished",
+    "particle": "wellspring:block/clearsculk-polished"
+  }
+}

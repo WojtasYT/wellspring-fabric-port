@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": [
+    "wellspring:biomtorch",
+    "wellspring:pitcher",
+    "wellspring:roseatebarrens"
+  ],
+  "features": [
+    "minecraft:lake_lava_underground"
+  ],
+  "steps": [
+    "lakes"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "block/fence_side",
+  "textures": {
+    "texture": "wellspring:block/drzewo_siftowe_planks",
+    "particle": "wellspring:block/drzewo_siftowe_planks"
+  }
+}

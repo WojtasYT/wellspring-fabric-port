@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": [
+    "wellspring:pitcher"
+  ],
+  "features": [
+    "wellspring:pitcher_tree"
+  ],
+  "steps": [
+    "vegetal_decoration"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "wellspring:block/drzewo_siftowe_wood",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "wellspring:block/drzewo_siftowe_wood"
+    },
+    "axis=z": {
+      "model": "wellspring:block/drzewo_siftowe_wood",
+      "x": 90
+    }
+  }
+}

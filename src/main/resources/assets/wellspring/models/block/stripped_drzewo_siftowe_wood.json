@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "wellspring:block/drzewo_siftowe_pien",
+    "particle": "wellspring:block/drzewo_siftowe_pien"
+  }
+}

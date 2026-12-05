@@ -1,0 +1,27 @@
+﻿{
+    "allowed_placement":  {
+                              "type":  "minecraft:matching_blocks",
+                              "blocks":  "minecraft:air"
+                          },
+    "layers":  [
+                   {
+                       "height":  {
+                                      "min_inclusive":  3,
+                                      "type":  "minecraft:uniform",
+                                      "max_inclusive":  9
+                                  },
+                       "provider":  {
+                                        "id":  "wellspring:drzewo_siftowe_log"
+                                    }
+                   },
+                   {
+                       "height":  2,
+                       "provider":  {
+                                        "id":  "wellspring:drzewo_siftowe_leaves"
+                                    }
+                   }
+               ],
+    "direction":  "down",
+    "type":  "minecraft:block_column",
+    "prioritize_tip":  false
+}

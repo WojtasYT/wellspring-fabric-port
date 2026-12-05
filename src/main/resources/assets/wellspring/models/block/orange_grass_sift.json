@@ -1,0 +1,7 @@
+{
+  "parent": "block/tinted_cross",
+  "textures": {
+    "cross": "wellspring:block/trawaczerwonybloksift",
+    "particle": "wellspring:block/trawaczerwonybloksift"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": [
+    "wellspring:biomtorch",
+    "wellspring:pitcher",
+    "wellspring:roseatebarrens"
+  ],
+  "features": [
+    "minecraft:freeze_top_layer"
+  ],
+  "steps": [
+    "top_layer_modification"
+  ]
+}

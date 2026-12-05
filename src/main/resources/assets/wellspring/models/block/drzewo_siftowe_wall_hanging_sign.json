@@ -1,0 +1,7 @@
+{
+  "parent": "block/template_wall_hanging_sign",
+  "textures": {
+    "all": "wellspring:block/signs/hanging/drzewo_siftowe_hanging_sign",
+    "particle": "wellspring:block/drzewo_siftowe_planks"
+  }
+}

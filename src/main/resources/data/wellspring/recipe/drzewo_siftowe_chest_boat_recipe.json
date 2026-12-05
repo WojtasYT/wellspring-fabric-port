@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "chest_boat",
+  "category": "misc",
+  "ingredients": [
+    "wellspring:drzewo_siftowe_boat",
+    "minecraft:chest"
+  ],
+  "result": {
+    "id": "wellspring:drzewo_siftowe_chest_boat",
+    "count": 1
+  }
+}

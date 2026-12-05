@@ -1,0 +1,7 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "wellspring:block/grass_concept_pink",
+    "particle": "wellspring:block/grass_concept_pink"
+  }
+}

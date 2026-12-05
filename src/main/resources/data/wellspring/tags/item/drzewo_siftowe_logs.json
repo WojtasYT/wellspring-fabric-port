@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "wellspring:drzewo_siftowe_wood",
+    "wellspring:stripped_drzewo_siftowe_log",
+    "wellspring:drzewo_siftowe_log",
+    "wellspring:stripped_drzewo_siftowe_wood"
+  ]
+}

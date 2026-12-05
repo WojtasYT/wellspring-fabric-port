@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "wellspring:roseatebarrens"
+  ],
+  "features": [
+    "wellspring:roseate_grass_patch",
+    "wellspring:roseate_tree"
+  ],
+  "step": "vegetal_decoration"
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "wellspring:blocks/drzewo_siftowe_button",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "wellspring:drzewo_siftowe_button"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "block/button_pressed",
+  "textures": {
+    "texture": "wellspring:block/drzewo_siftowe_planks",
+    "particle": "wellspring:block/drzewo_siftowe_planks"
+  }
+}

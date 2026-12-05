@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "wellspring:block/lisciev4",
+    "particle": "wellspring:block/lisciev4"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "block/outer_stairs",
+  "textures": {
+    "particle": "wellspring:block/drzewo_siftowe_planks",
+    "bottom": "wellspring:block/drzewo_siftowe_planks",
+    "top": "wellspring:block/drzewo_siftowe_planks",
+    "side": "wellspring:block/drzewo_siftowe_planks"
+  }
+}

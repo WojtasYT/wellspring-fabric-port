@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "wellspring:biomtorch",
+    "wellspring:pitcher",
+    "wellspring:roseatebarrens"
+  ],
+  "features": [
+    "wellspring:chiseledrama_vein"
+  ],
+  "step": "underground_ores"
+}

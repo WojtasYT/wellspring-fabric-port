@@ -1,30 +1,86 @@
 name: Wellspring Fabric CI
 on:
   workflow_dispatch:
+    inputs:
+      gradle_tasks:
+        description: 'Gradle tasks to run'
+        required: true
+        default: 'build'
+        type: string
+      upload_logs:
+        description: 'Commit logs back to branch (_ci_logs)'
+        required: true
+        default: true
+        type: boolean
   push:
     branches:
       - arena/d74f58ab-wellspring-fabric-port
-    paths:
-      - .github/workflows/ci.yml
+    paths-ignore:
+      - '_ci_logs/**'
+      - '**.md'
 
 permissions:
   contents: write
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  probe:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout branch
+        uses: actions/checkout@v4
         with:
           ref: arena/d74f58ab-wellspring-fabric-port
-      - name: Check sandbox bridge reachability
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Run Gradle tasks
+        id: gradle
+        continue-on-error: true
         run: |
-          curl -sS -m 15 -i https://8000-ic6i4q53rgluz3nvd0yik.e2b.app/health > /tmp/probe.txt 2>&1 || true
-          cat /tmp/probe.txt
-          curl -sS -m 15 -X PUT --data-binary @/tmp/probe.txt https://8000-ic6i4q53rgluz3nvd0yik.e2b.app/probe_result.txt >> /tmp/probe_put.txt 2>&1 || true
-          cat /tmp/probe.txt /tmp/probe_put.txt > probe_report.txt
+          mkdir -p _ci_logs
+          ./gradlew ${{ inputs.gradle_tasks || 'build' }} --stacktrace --no-daemon --console=plain > _ci_logs/gradle.log 2>&1
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare summary
+        if: always()
+        run: |
+          mkdir -p _ci_logs
+          {
+            echo "# CI Result"
+            echo "- Tasks: \`${{ inputs.gradle_tasks || 'build' }}\`"
+            echo "- Exit code: ${{ steps.gradle.outputs.exit_code }}"
+            echo "- Commit: ${{ github.sha }}"
+            echo ""
+            echo '```'
+            grep -E "^(e:|w:|> Task|FAILURE|BUILD|\* What went wrong|\* Where|[0-9]+ error|.*error:|.*warning:|Caused by:)" _ci_logs/gradle.log | head -n 300 || true
+            echo '```'
+          } > _ci_logs/SUMMARY.md
+
+      - name: Commit logs back to branch
+        if: always() && (inputs.upload_logs || github.event_name == 'push')
+        run: |
           git config user.name "arena-ci"
           git config user.email "arena-ci@users.noreply.github.com"
-          git add probe_report.txt
-          git commit -m "ci: probe report [skip ci]" || true
-          git push origin arena/d74f58ab-wellspring-fabric-port || true
+          git add -f _ci_logs/gradle.log _ci_logs/SUMMARY.md
+          if ! git diff --cached --quiet; then
+            git commit -m "ci: build logs for ${GITHUB_SHA::7} [skip ci]"
+            git push origin arena/d74f58ab-wellspring-fabric-port
+          fi
+
+      - name: Check Gradle result
+        if: steps.gradle.outputs.exit_code != '0'
+        run: exit 1

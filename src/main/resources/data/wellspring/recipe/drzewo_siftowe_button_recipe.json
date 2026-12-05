@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "wooden_button",
+  "category": "redstone",
+  "ingredients": [
+    "wellspring:drzewo_siftowe_planks"
+  ],
+  "result": {
+    "id": "wellspring:drzewo_siftowe_button",
+    "count": 1
+  }
+}
