@@ -19,71 +19,24 @@ Daemon will be stopped at the end of the build
 Fabric Loom: 1.18.4
 
 > Task :compileJava
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultInteractions.java:48: error: package PlayerInteractEvent does not exist
-	public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-	                                                        ^
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultInteractions.java:47: error: cannot find symbol
-	@SubscribeEvent
-	 ^
-  symbol:   class SubscribeEvent
-  location: class VaultInteractions
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultPlacer.java:83: error: x has private access in ChunkPos
-				CHUNKS.add(new ChunkJob(level, chunk.getPos().x, chunk.getPos().z));
-				                                             ^
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultPlacer.java:83: error: z has private access in ChunkPos
-				CHUNKS.add(new ChunkJob(level, chunk.getPos().x, chunk.getPos().z));
-				                                                               ^
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultPlacer.java:180: error: no suitable method found for getStructureWithPieceAt(BlockPos,Structure)
-				if (level.structureManager().getStructureWithPieceAt(pos, s).isValid()) {
-				                            ^
-    method StructureManager.getStructureWithPieceAt(BlockPos,TagKey<Structure>) is not applicable
-      (argument mismatch; Structure cannot be converted to TagKey<Structure>)
-    method StructureManager.getStructureWithPieceAt(BlockPos,HolderSet<Structure>) is not applicable
-      (argument mismatch; Structure cannot be converted to HolderSet<Structure>)
-    method StructureManager.getStructureWithPieceAt(BlockPos,Predicate<Holder<Structure>>) is not applicable
-      (argument mismatch; Structure cannot be converted to Predicate<Holder<Structure>>)
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultPlacer.java:223: error: no suitable method found for getStructureWithPieceAt(BlockPos,Structure)
-					if (!level.structureManager().getStructureWithPieceAt(pos, t.structure).isValid())
-					                             ^
-    method StructureManager.getStructureWithPieceAt(BlockPos,TagKey<Structure>) is not applicable
-      (argument mismatch; Structure cannot be converted to TagKey<Structure>)
-    method StructureManager.getStructureWithPieceAt(BlockPos,HolderSet<Structure>) is not applicable
-      (argument mismatch; Structure cannot be converted to HolderSet<Structure>)
-    method StructureManager.getStructureWithPieceAt(BlockPos,Predicate<Holder<Structure>>) is not applicable
-      (argument mismatch; Structure cannot be converted to Predicate<Holder<Structure>>)
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultKeyDrops.java:80: error: cannot find symbol
-			if (victim.getType() == EntityType.PIGLIN_BRUTE) {
-			                                  ^
-  symbol:   variable PIGLIN_BRUTE
-  location: class EntityType
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultKeyDrops.java:83: error: cannot find symbol
-			} else if (victim.getType() == EntityType.WARDEN) {
-			                                         ^
-  symbol:   variable WARDEN
-  location: class EntityType
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultInteractions.java:80: error: no suitable constructor found for ItemStack(Supplier<Item>)
-			Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, new ItemStack(v.reward()));
-			                                                                                      ^
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultInteractions.java:84: error: no suitable constructor found for ItemStack(Supplier<Item>)
+				Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, new ItemStack(v.reward()));
+				                                                                                      ^
     constructor ItemStack.ItemStack(ItemLike) is not applicable
       (argument mismatch; Supplier<Item> cannot be converted to ItemLike)
     constructor ItemStack.ItemStack(Holder<Item>) is not applicable
       (argument mismatch; Supplier<Item> cannot be converted to Holder<Item>)
     constructor ItemStack.ItemStack(@org.jspecify.annotations.Nullable Void) is not applicable
       (argument mismatch; Supplier<Item> cannot be converted to Void)
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/WellspringMod.java:56: error: cannot find symbol
-		net.mcreator.wellspring.vault.VaultInteractions.init();
-		                                               ^
-  symbol:   method init()
-  location: class VaultInteractions
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-10 errors
+1 error
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle-1796491766319.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle-1796491987370.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/wellspring-fabric-port/wellspring-fabric-port/build/reports/problems/problems-report.html
 
@@ -92,27 +45,9 @@ FAILURE: Build failed with an exception.
 * What went wrong:
 Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
 > Compilation failed; see the compiler output below.
-  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultPlacer.java:180: error: no suitable method found for getStructureWithPieceAt(BlockPos,Structure)
-  				if (level.structureManager().getStructureWithPieceAt(pos, s).isValid()) {
-  				                            ^
-      method StructureManager.getStructureWithPieceAt(BlockPos,TagKey<Structure>) is not applicable
-        (argument mismatch; Structure cannot be converted to TagKey<Structure>)
-      method StructureManager.getStructureWithPieceAt(BlockPos,HolderSet<Structure>) is not applicable
-        (argument mismatch; Structure cannot be converted to HolderSet<Structure>)
-      method StructureManager.getStructureWithPieceAt(BlockPos,Predicate<Holder<Structure>>) is not applicable
-        (argument mismatch; Structure cannot be converted to Predicate<Holder<Structure>>)
-  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultPlacer.java:223: error: no suitable method found for getStructureWithPieceAt(BlockPos,Structure)
-  					if (!level.structureManager().getStructureWithPieceAt(pos, t.structure).isValid())
-  					                             ^
-      method StructureManager.getStructureWithPieceAt(BlockPos,TagKey<Structure>) is not applicable
-        (argument mismatch; Structure cannot be converted to TagKey<Structure>)
-      method StructureManager.getStructureWithPieceAt(BlockPos,HolderSet<Structure>) is not applicable
-        (argument mismatch; Structure cannot be converted to HolderSet<Structure>)
-      method StructureManager.getStructureWithPieceAt(BlockPos,Predicate<Holder<Structure>>) is not applicable
-        (argument mismatch; Structure cannot be converted to Predicate<Holder<Structure>>)
-  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultInteractions.java:80: error: no suitable constructor found for ItemStack(Supplier<Item>)
-  			Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, new ItemStack(v.reward()));
-  			                                                                                      ^
+  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultInteractions.java:84: error: no suitable constructor found for ItemStack(Supplier<Item>)
+  				Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, new ItemStack(v.reward()));
+  				                                                                                      ^
       constructor ItemStack.ItemStack(ItemLike) is not applicable
         (argument mismatch; Supplier<Item> cannot be converted to ItemLike)
       constructor ItemStack.ItemStack(Holder<Item>) is not applicable
@@ -120,40 +55,11 @@ Execution failed for task ':compileJava' (registered by plugin class 'org.gradle
       constructor ItemStack.ItemStack(@org.jspecify.annotations.Nullable Void) is not applicable
         (argument mismatch; Supplier<Item> cannot be converted to Void)
   Note: Recompile with -Xlint:deprecation for details.
-  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultInteractions.java:47: error: cannot find symbol
-  	@SubscribeEvent
-  	 ^
-    symbol:   class SubscribeEvent
-    location: class VaultInteractions
-  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultKeyDrops.java:80: error: cannot find symbol
-  			if (victim.getType() == EntityType.PIGLIN_BRUTE) {
-  			                                  ^
-    symbol:   variable PIGLIN_BRUTE
-    location: class EntityType
-  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultKeyDrops.java:83: error: cannot find symbol
-  			} else if (victim.getType() == EntityType.WARDEN) {
-  			                                         ^
-    symbol:   variable WARDEN
-    location: class EntityType
-  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultPlacer.java:83: error: x has private access in ChunkPos
-  				CHUNKS.add(new ChunkJob(level, chunk.getPos().x, chunk.getPos().z));
-  				                                             ^
-  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultPlacer.java:83: error: z has private access in ChunkPos
-  				CHUNKS.add(new ChunkJob(level, chunk.getPos().x, chunk.getPos().z));
-  				                                                               ^
   Note: Recompile with -Xlint:unchecked for details.
   Note: Some input files use or override a deprecated API.
   Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
   Note: Some input files use unchecked or unsafe operations.
-  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/WellspringMod.java:56: error: cannot find symbol
-  		net.mcreator.wellspring.vault.VaultInteractions.init();
-  		                                               ^
-    symbol:   method init()
-    location: class VaultInteractions
-  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultInteractions.java:48: error: package PlayerInteractEvent does not exist
-  	public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-  	                                                        ^
-  10 errors
+  1 error
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
@@ -195,68 +101,21 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultInteractions.java:48: error: package PlayerInteractEvent does not exist
-	public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-	                                                        ^
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultInteractions.java:47: error: cannot find symbol
-	@SubscribeEvent
-	 ^
-  symbol:   class SubscribeEvent
-  location: class VaultInteractions
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultPlacer.java:83: error: x has private access in ChunkPos
-				CHUNKS.add(new ChunkJob(level, chunk.getPos().x, chunk.getPos().z));
-				                                             ^
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultPlacer.java:83: error: z has private access in ChunkPos
-				CHUNKS.add(new ChunkJob(level, chunk.getPos().x, chunk.getPos().z));
-				                                                               ^
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultPlacer.java:180: error: no suitable method found for getStructureWithPieceAt(BlockPos,Structure)
-				if (level.structureManager().getStructureWithPieceAt(pos, s).isValid()) {
-				                            ^
-    method StructureManager.getStructureWithPieceAt(BlockPos,TagKey<Structure>) is not applicable
-      (argument mismatch; Structure cannot be converted to TagKey<Structure>)
-    method StructureManager.getStructureWithPieceAt(BlockPos,HolderSet<Structure>) is not applicable
-      (argument mismatch; Structure cannot be converted to HolderSet<Structure>)
-    method StructureManager.getStructureWithPieceAt(BlockPos,Predicate<Holder<Structure>>) is not applicable
-      (argument mismatch; Structure cannot be converted to Predicate<Holder<Structure>>)
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultPlacer.java:223: error: no suitable method found for getStructureWithPieceAt(BlockPos,Structure)
-					if (!level.structureManager().getStructureWithPieceAt(pos, t.structure).isValid())
-					                             ^
-    method StructureManager.getStructureWithPieceAt(BlockPos,TagKey<Structure>) is not applicable
-      (argument mismatch; Structure cannot be converted to TagKey<Structure>)
-    method StructureManager.getStructureWithPieceAt(BlockPos,HolderSet<Structure>) is not applicable
-      (argument mismatch; Structure cannot be converted to HolderSet<Structure>)
-    method StructureManager.getStructureWithPieceAt(BlockPos,Predicate<Holder<Structure>>) is not applicable
-      (argument mismatch; Structure cannot be converted to Predicate<Holder<Structure>>)
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultKeyDrops.java:80: error: cannot find symbol
-			if (victim.getType() == EntityType.PIGLIN_BRUTE) {
-			                                  ^
-  symbol:   variable PIGLIN_BRUTE
-  location: class EntityType
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultKeyDrops.java:83: error: cannot find symbol
-			} else if (victim.getType() == EntityType.WARDEN) {
-			                                         ^
-  symbol:   variable WARDEN
-  location: class EntityType
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultInteractions.java:80: error: no suitable constructor found for ItemStack(Supplier<Item>)
-			Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, new ItemStack(v.reward()));
-			                                                                                      ^
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/vault/VaultInteractions.java:84: error: no suitable constructor found for ItemStack(Supplier<Item>)
+				Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, new ItemStack(v.reward()));
+				                                                                                      ^
     constructor ItemStack.ItemStack(ItemLike) is not applicable
       (argument mismatch; Supplier<Item> cannot be converted to ItemLike)
     constructor ItemStack.ItemStack(Holder<Item>) is not applicable
       (argument mismatch; Supplier<Item> cannot be converted to Holder<Item>)
     constructor ItemStack.ItemStack(@org.jspecify.annotations.Nullable Void) is not applicable
       (argument mismatch; Supplier<Item> cannot be converted to Void)
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/WellspringMod.java:56: error: cannot find symbol
-		net.mcreator.wellspring.vault.VaultInteractions.init();
-		                                               ^
-  symbol:   method init()
-  location: class VaultInteractions
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-10 errors
+1 error
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:88)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:49)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -391,5 +250,5 @@ Note: Some messages have been simplified; recompile with -Xdiags:verbose to get 
 	... 30 more
 
 
-BUILD FAILED in 47s
+BUILD FAILED in 40s
 1 actionable task: 1 executed

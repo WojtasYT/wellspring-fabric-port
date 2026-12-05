@@ -81,7 +81,7 @@ public class VaultInteractions {
 			if (!level.isClientSide()) {
 				if (!player.isCreative())
 					stack.shrink(1);
-				Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, new ItemStack(v.reward()));
+				Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, new ItemStack(v.reward().get()));
 				level.playSound(null, pos, SoundEvents.VAULT_OPEN_SHUTTER, SoundSource.BLOCKS, 1.0F, 1.0F);
 				LOGGER.info("[Vault] {} otwarty przez {} na {}", v.name(), player.getName().getString(), pos.toShortString());
 			}
