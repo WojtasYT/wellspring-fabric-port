@@ -13,7 +13,10 @@
     "RepairItemRecipeMixin",
     "ServerPlayerMixin"
   ],
-  "client": [],
+  "client": [
+    "client.FogRendererMixin",
+    "client.ScreenEffectRendererMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   },

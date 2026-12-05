@@ -4,34 +4,40 @@
     "id": "wellspring:ichor",
     "level": "0"
   },
-  "rim": [
-    {
-      "data": {
-        "id": "wellspring:pinksiftdefaultblock"
+  "rim": {
+    "type": "wellspring:weighted_state_provider",
+    "entries": [
+      {
+        "data": {
+          "id": "wellspring:pinksiftdefaultblock"
+        },
+        "weight": 5
       },
-      "weight": 5
-    },
-    {
-      "data": {
-        "id": "wellspring:clearsculk"
+      {
+        "data": {
+          "id": "wellspring:clearsculk"
+        },
+        "weight": 2
+      }
+    ]
+  },
+  "floor": {
+    "type": "wellspring:weighted_state_provider",
+    "entries": [
+      {
+        "data": {
+          "id": "wellspring:pinksiftdefaultblock"
+        },
+        "weight": 4
       },
-      "weight": 2
-    }
-  ],
-  "floor": [
-    {
-      "data": {
-        "id": "wellspring:pinksiftdefaultblock"
-      },
-      "weight": 4
-    },
-    {
-      "data": {
-        "id": "wellspring:siftsculk"
-      },
-      "weight": 2
-    }
-  ],
+      {
+        "data": {
+          "id": "wellspring:siftsculk"
+        },
+        "weight": 2
+      }
+    ]
+  },
   "decoration": {
     "id": "wellspring:pinksiftgrassblock"
   },

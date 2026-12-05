@@ -19,6 +19,7 @@ public final class WellspringModFeatures {
 	}
 
 	public static void load() {
+		Registry.register(BuiltInRegistries.BLOCK_STATE_PROVIDER_TYPE, Identifier.fromNamespaceAndPath(WellspringMod.MODID, "weighted_state_provider"), WeightedStateProvider.TYPE);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, Identifier.fromNamespaceAndPath(WellspringMod.MODID, "ichor_pool"), IchorPoolFeature.CODEC);
 
 		Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, Identifier.fromNamespaceAndPath(WellspringMod.MODID, "biomtorch_trunk_placer"), BiomtorchTrunkPlacer.TRUNK_PLACER_TYPE);
