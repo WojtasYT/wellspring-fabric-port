@@ -1,0 +1,7 @@
+{
+  "parent": "block/template_orientable_trapdoor_open",
+  "textures": {
+    "texture": "wellspring:block/drzewo_siftowe_trapdoor",
+    "particle": "wellspring:block/drzewo_siftowe_trapdoor"
+  }
+}

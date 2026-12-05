@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "wooden_sign",
+  "category": "misc",
+  "pattern": [
+    "aaa",
+    "aaa",
+    " b "
+  ],
+  "key": {
+    "a": "wellspring:drzewo_siftowe_planks",
+    "b": "minecraft:stick"
+  },
+  "result": {
+    "id": "wellspring:drzewo_siftowe_sign",
+    "count": 3
+  }
+}

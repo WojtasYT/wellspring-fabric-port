@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "wellspring:blocks/drzewo_siftowe_door",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "wellspring:drzewo_siftowe_door",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "wellspring:drzewo_siftowe_door",
+            "state": {
+              "half": "lower"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wellspring:block/bastion_vault"
+    },
+    "facing=east": {
+      "model": "wellspring:block/bastion_vault",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wellspring:block/bastion_vault",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wellspring:block/bastion_vault",
+      "y": 270
+    }
+  }
+}

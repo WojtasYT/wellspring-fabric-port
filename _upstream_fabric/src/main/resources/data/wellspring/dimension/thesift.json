@@ -1,0 +1,93 @@
+﻿{
+    "type":  "wellspring:thesift",
+    "generator":  {
+                      "type":  "minecraft:noise",
+                      "biome_source":  {
+                                           "type":  "minecraft:multi_noise",
+                                           "biomes":  [
+                                                          {
+                                                              "biome":  "wellspring:biomtorch",
+                                                              "parameters":  {
+                                                                                 "temperature":  [
+                                                                                                     -0.5,
+                                                                                                     0.5
+                                                                                                 ],
+                                                                                 "humidity":  [
+                                                                                                  -0.5,
+                                                                                                  0.5
+                                                                                              ],
+                                                                                 "continentalness":  [
+                                                                                                         0.3,
+                                                                                                         1
+                                                                                                     ],
+                                                                                 "weirdness":  [
+                                                                                                   -0.5,
+                                                                                                   1
+                                                                                               ],
+                                                                                 "erosion":  [
+                                                                                                 -0.4896,
+                                                                                                 0.502
+                                                                                             ],
+                                                                                 "depth":  0,
+                                                                                 "offset":  0
+                                                                             }
+                                                          },
+                                                          {
+                                                              "biome":  "wellspring:pitcher",
+                                                              "parameters":  {
+                                                                                 "temperature":  [
+                                                                                                     -0.5,
+                                                                                                     0.5
+                                                                                                 ],
+                                                                                 "humidity":  [
+                                                                                                  -0.5,
+                                                                                                  0.5
+                                                                                              ],
+                                                                                 "continentalness":  [
+                                                                                                         0.3,
+                                                                                                         1
+                                                                                                     ],
+                                                                                 "weirdness":  [
+                                                                                                   -1,
+                                                                                                   1
+                                                                                               ],
+                                                                                 "erosion":  [
+                                                                                                 -0.5,
+                                                                                                 0.5
+                                                                                             ],
+                                                                                 "depth":  0,
+                                                                                 "offset":  0
+                                                                             }
+                                                          },
+                                                          {
+                                                              "biome":  "wellspring:roseatebarrens",
+                                                              "parameters":  {
+                                                                                 "temperature":  [
+                                                                                                     -0.5,
+                                                                                                     0.5
+                                                                                                 ],
+                                                                                 "humidity":  [
+                                                                                                  0.5,
+                                                                                                  1
+                                                                                              ],
+                                                                                 "continentalness":  [
+                                                                                                         0.3,
+                                                                                                         1
+                                                                                                     ],
+                                                                                 "weirdness":  [
+                                                                                                   -1,
+                                                                                                   1
+                                                                                               ],
+                                                                                 "erosion":  [
+                                                                                                 -0.5,
+                                                                                                 0.5
+                                                                                             ],
+                                                                                 "depth":  0,
+                                                                                 "offset":  0
+                                                                             }
+                                                          }
+                                                      ]
+                                       },
+                      "settings":  "wellspring:thesift"
+                  }
+}

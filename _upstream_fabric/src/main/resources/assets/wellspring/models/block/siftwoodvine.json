@@ -1,0 +1,7 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "wellspring:block/testowepnaczav2",
+    "particle": "wellspring:block/testowepnaczav2"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "down": "wellspring:block/ancient_vault_bottom",
+    "up": "wellspring:block/ancient_vault_top",
+    "north": "wellspring:block/ancient_vault_front",
+    "east": "wellspring:block/ancient_vault_side",
+    "south": "wellspring:block/ancient_vault_side",
+    "west": "wellspring:block/ancient_vault_side",
+    "particle": "wellspring:block/ancient_vault_bottom"
+  }
+}

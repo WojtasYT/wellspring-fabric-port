@@ -1,0 +1,1016 @@
+﻿===== FILE: src\main\java\net\mcreator\wellspring\block\entity\EndcityvaultBlockEntity.java =====
+package net.mcreator.wellspring.block.entity;
+
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.network.chat.Component;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+
+import net.mcreator.wellspring.init.WellspringModBlockEntities;
+
+import javax.annotation.Nullable;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.IntStream;
+
+public class EndcityvaultBlockEntity extends RandomizableContainerBlockEntity implements WorldlyContainer {
+    private NonNullList<ItemStack> stacks = NonNullList.withSize(9, ItemStack.EMPTY);
+    private final Set<UUID> rewardedPlayers = new HashSet<>();
+
+    public EndcityvaultBlockEntity(BlockPos position, BlockState state) {
+        super(WellspringModBlockEntities.ENDCITYVAULT.get(), position, state);
+    }
+
+    public boolean hasPlayerBeenRewarded(UUID playerId) {
+        return rewardedPlayers.contains(playerId);
+    }
+
+    public void addRewardedPlayer(UUID playerId) {
+        rewardedPlayers.add(playerId);
+        setChanged();
+    }
+
+    @Override
+    public void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
+        if (!this.tryLoadLootTable(valueInput))
+            this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(valueInput, this.stacks);
+        
+        // Ĺadowanie zapisanych graczy (jeĹ›li obsĹ‚ugiwane przez format NBT projektu)
+        // JeĹ›li system korzysta z tradycyjnych tagĂłw, moĹĽna dostosowaÄ‡ do zapisu w saveAdditional.
+    }
+
+    @Override
+    public void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
+        if (!this.trySaveLootTable(valueOutput))
+            ContainerHelper.saveAllItems(valueOutput, this.stacks);
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider lookupProvider) {
+        return this.saveWithFullMetadata(lookupProvider);
+    }
+
+    @Override
+    public int getContainerSize() {
+        return stacks.size();
+    }
+
+    @Override
+    public boolean isEmpty() {
+        for (ItemStack itemstack : this.stacks)
+            if (!itemstack.isEmpty())
+                return false;
+        return true;
+    }
+
+    @Override
+    public Component getDefaultName() {
+        return Component.literal("endcityvault");
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int id, Inventory inventory) {
+        return ChestMenu.threeRows(id, inventory);
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.literal("Endcityvault");
+    }
+
+    @Override
+    protected NonNullList<ItemStack> getItems() {
+        return this.stacks;
+    }
+
+    @Override
+    protected void setItems(NonNullList<ItemStack> stacks) {
+        this.stacks = stacks;
+    }
+
+    @Override
+    public boolean canPlaceItem(int index, ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        return IntStream.range(0, this.getContainerSize()).toArray();
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int index, ItemStack itemstack, @Nullable Direction direction) {
+        return this.canPlaceItem(index, itemstack);
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int index, ItemStack itemstack, Direction direction) {
+        return true;
+    }
+}
+===== FILE: src\main\java\net\mcreator\wellspring\world\features\foliageplacers\BiomtorchFoliagePlacer.java =====
+package net.mcreator.wellspring.world.features.foliageplacers;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.valueproviders.ConstantInt;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+@EventBusSubscriber
+public class BiomtorchFoliagePlacer extends FoliagePlacer {
+    public static final MapCodec<BiomtorchFoliagePlacer> CODEC =
+        MapCodec.unit(BiomtorchFoliagePlacer::new);
+
+    public static final FoliagePlacerType<BiomtorchFoliagePlacer> FOLIAGE_PLACER_TYPE =
+        new FoliagePlacerType<>(CODEC);
+
+    public BiomtorchFoliagePlacer() {
+        super(ConstantInt.of(2), ConstantInt.of(0));
+    }
+
+    @SubscribeEvent
+    public static void registerFoliagePlacer(RegisterEvent event) {
+        event.register(
+            Registries.FOLIAGE_PLACER_TYPE,
+            Identifier.parse("wellspring:biomtorch_foliage_placer"),
+            () -> FOLIAGE_PLACER_TYPE
+        );
+    }
+
+    @Override
+    protected FoliagePlacerType<?> type() {
+        return FOLIAGE_PLACER_TYPE;
+    }
+
+    @Override
+    protected void createFoliage(
+        WorldGenLevel level,
+        FoliageSetter foliageSetter,
+        RandomSource random,
+        TreeConfiguration config,
+        int treeHeight,
+        FoliageAttachment attachment,
+        int foliageHeight,
+        int leafRadius,
+        int offset
+    ) {
+        BlockPos origin = attachment.pos();
+        int radius = Math.max(2, leafRadius);
+
+        // Three main, broad "shelves" instead of four dense layers.
+        placeLayer(level, foliageSetter, random, config, origin, Math.max(1, radius - 1), 0, 0.20f);
+        placeLayer(level, foliageSetter, random, config, origin.below(), radius, 0, 0.18f);
+        if (random.nextFloat() < 0.55f) {
+            placeLayer(level, foliageSetter, random, config, origin.below(2), Math.max(1, radius - 2), 0, 0.25f);
+        }
+
+        if (random.nextFloat() < 0.42f) {
+            addEdgeChunks(level, foliageSetter, random, config, origin.below(), radius);
+        }
+
+        addHangingCurtains(level, foliageSetter, random, config, origin.below(2), radius);
+    }
+
+    private void placeLayer(
+        WorldGenLevel level,
+        FoliageSetter foliageSetter,
+        RandomSource random,
+        TreeConfiguration config,
+        BlockPos center,
+        int radius,
+        int y,
+        float holeChance
+    ) {
+        int r = Math.max(1, radius);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                double distance = Math.sqrt(dx * dx + dz * dz);
+
+                double edge =
+                    r + 0.25
+                    + Math.sin((dx * 1.7 + dz) * 0.9) * 0.38
+                    + Math.cos((dz * 1.3 - dx) * 0.8) * 0.30;
+
+                if (distance > edge) continue;
+
+                boolean inner = distance < r - 1;
+                if (inner && random.nextFloat() < holeChance) continue;
+
+                pos.setWithOffset(center, dx, y, dz);
+                tryPlaceLeaf(level, foliageSetter, random, config, pos);
+            }
+        }
+    }
+
+    private void addEdgeChunks(
+        WorldGenLevel level,
+        FoliageSetter foliageSetter,
+        RandomSource random,
+        TreeConfiguration config,
+        BlockPos center,
+        int radius
+    ) {
+        int chunks = 1 + random.nextInt(2);
+
+        for (int i = 0; i < chunks; i++) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            int distance = Math.max(2, radius - 1);
+
+            int x = center.getX() + (int)Math.round(Math.cos(angle) * distance);
+            int z = center.getZ() + (int)Math.round(Math.sin(angle) * distance);
+
+            placeLayer(
+                level, foliageSetter, random, config,
+                new BlockPos(x, center.getY(), z),
+                1 + random.nextInt(2), 0, 0.22f
+            );
+        }
+    }
+
+    private void addHangingCurtains(
+        WorldGenLevel level,
+        FoliageSetter foliageSetter,
+        RandomSource random,
+        TreeConfiguration config,
+        BlockPos center,
+        int radius
+    ) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                double distance = Math.sqrt(dx * dx + dz * dz);
+                if (distance < radius - 0.7 || distance > radius + 0.6) continue;
+
+                p.setWithOffset(center, dx, 0, dz);
+                if (!foliageSetter.isSet(p)) continue;
+                if (random.nextFloat() > 0.055f) continue;
+
+                int length = 1 + random.nextInt(4);
+
+                for (int i = 1; i <= length; i++) {
+                    p.setWithOffset(center, dx, -i, dz);
+
+                    float continueChance = i == 1 ? 0.88f : 0.74f;
+                    if (random.nextFloat() > continueChance) break;
+
+                    if (!tryPlaceLeaf(level, foliageSetter, random, config, p)) break;
+
+                    if (i >= 2 && random.nextFloat() < 0.07f) {
+                        Direction side = random.nextBoolean() ? Direction.EAST : Direction.WEST;
+                        BlockPos sidePos = p.relative(side);
+                        tryPlaceLeaf(level, foliageSetter, random, config, sidePos);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public int foliageHeight(RandomSource random, int treeHeight, TreeConfiguration config) {
+        return 2;
+    }
+
+    @Override
+    public int foliageRadius(RandomSource random, int trunkHeight) {
+        return 2 + (random.nextFloat() < 0.35f ? 1 : 0);
+    }
+
+    @Override
+    protected boolean shouldSkipLocation(
+        RandomSource random, int dx, int y, int dz, int currentRadius, boolean doubleTrunk
+    ) {
+        double distance = Math.sqrt(dx * dx + dz * dz);
+        if (distance > currentRadius + 0.30) return true;
+        if (distance < currentRadius - 1) return random.nextFloat() < 0.06f;
+        return random.nextFloat() < 0.11f;
+    }
+}
+
+===== FILE: src\main\java\net\mcreator\wellspring\world\features\foliageplacers\RoseateFoliagePlacer.java =====
+package net.mcreator.wellspring.world.features.foliageplacers;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.valueproviders.ConstantInt;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType;
+import net.mcreator.wellspring.world.features.trunkplacers.RoseateTrunkPlacer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+/**
+ * Korona: prawie kwadratowa (|dx|^3+|dz|^3), 4 warstwy (dach + 2 pelne + dolna z dziurami), wokol krawedzi gesta KURTYNA zwisajacych lisci
+ * o nierownej dlugosci (spokojna zmiennosc + losowosc, postrzepione konce), pojedyncze zwisy takze w srodku. Promien i dlugosc kurtyn rosna z wysokoscia drzewa.
+ */
+@EventBusSubscriber
+public class RoseateFoliagePlacer extends FoliagePlacer {
+    public static final MapCodec<RoseateFoliagePlacer> CODEC = MapCodec.unit(RoseateFoliagePlacer::new);
+    public static final FoliagePlacerType<RoseateFoliagePlacer> FOLIAGE_PLACER_TYPE = new FoliagePlacerType<>(CODEC);
+
+    public RoseateFoliagePlacer() {
+        super(ConstantInt.of(2), ConstantInt.of(0));
+    }
+
+    @SubscribeEvent
+    public static void registerFoliagePlacer(RegisterEvent event) {
+        event.register(Registries.FOLIAGE_PLACER_TYPE, Identifier.parse("wellspring:roseate_foliage_placer"), () -> FOLIAGE_PLACER_TYPE);
+    }
+
+    @Override
+    protected FoliagePlacerType<?> type() {
+        return FOLIAGE_PLACER_TYPE;
+    }
+
+    @Override
+    protected void createFoliage(
+        WorldGenLevel level,
+        FoliageSetter foliageSetter,
+        RandomSource random,
+        TreeConfiguration config,
+        int treeHeight,
+        FoliageAttachment attachment,
+        int foliageHeight,
+        int leafRadius,
+        int offset
+    ) {
+        BlockPos top = attachment.pos();
+        int r = RoseateTrunkPlacer.crownRadius(treeHeight);
+        if (random.nextFloat() < 0.30f) r++;
+        if (random.nextFloat() < 0.20f) r--;
+        r = Mth.clamp(r, 4, 10);
+        double phase = random.nextDouble() * Math.PI * 2.0;
+
+        // Dach, dwie pelne warstwy, dolna warstwa z dziurami (widac pien i pnacza od spodu).
+        placeSquareLayer(level, foliageSetter, random, config, top.above(2), r - 2.6, 0.08f, phase);
+        placeSquareLayer(level, foliageSetter, random, config, top.above(1), r - 1.0, 0.06f, phase);
+        placeSquareLayer(level, foliageSetter, random, config, top, r, 0.05f, phase);
+        placeSquareLayer(level, foliageSetter, random, config, top.below(1), r - 0.4, 0.30f, phase);
+
+        // 1-3 garby na dachu = rozne sylwetki.
+        int bumps = random.nextInt(3) + 1;
+        int span = Math.max(1, r - 3);
+        for (int i = 0; i < bumps; i++) {
+            int bx = random.nextInt(2 * span + 1) - span;
+            int bz = random.nextInt(2 * span + 1) - span;
+            placeSquareLayer(level, foliageSetter, random, config, top.offset(bx, 3, bz), 1.4 + random.nextInt(2), 0.05f, phase);
+        }
+
+        addCurtains(level, foliageSetter, random, config, top, treeHeight, r);
+    }
+
+    private double squareDist(int dx, int dz) {
+        return Math.cbrt(Math.abs((double) dx * dx * dx) + Math.abs((double) dz * dz * dz));
+    }
+
+    private void placeSquareLayer(
+        WorldGenLevel level, FoliageSetter foliageSetter, RandomSource random, TreeConfiguration config,
+        BlockPos center, double radius, float innerHole, double phase
+    ) {
+        int ir = (int) Math.ceil(radius + 1.0);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int dx = -ir; dx <= ir; dx++) {
+            for (int dz = -ir; dz <= ir; dz++) {
+                double d = squareDist(dx, dz);
+                double edge = radius + 0.3 + Math.sin((dx * 1.7 + dz) * 0.9 + phase) * 0.35 + Math.cos((dz * 1.3 - dx) * 0.8 + phase) * 0.30;
+                if (d > edge) continue;
+                if (d < radius - 2.0 && random.nextFloat() < innerHole) continue;
+                pos.setWithOffset(center, dx, 0, dz);
+                tryPlaceLeaf(level, foliageSetter, random, config, pos);
+            }
+        }
+    }
+
+    private void addCurtains(
+        WorldGenLevel level, FoliageSetter foliageSetter, RandomSource random, TreeConfiguration config,
+        BlockPos top, int treeHeight, int r
+    ) {
+        int lMax = Math.max(3, Math.round(0.32f * treeHeight));
+        double p1 = random.nextDouble() * Math.PI * 2.0;
+        double p2 = random.nextDouble() * Math.PI * 2.0;
+        int ir = r + 2;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int dx = -ir; dx <= ir; dx++) {
+            for (int dz = -ir; dz <= ir; dz++) {
+                double d = squareDist(dx, dz);
+                boolean outer = d >= r - 1.7 && d <= r + 0.5;
+                boolean inner = d < r - 1.7;
+                float chance = outer ? 0.70f : (inner ? 0.05f : 0.0f);
+                if (chance <= 0.0f || random.nextFloat() >= chance) continue;
+
+                p.set(top.getX() + dx, top.getY() - 1, top.getZ() + dz);
+                if (!foliageSetter.isSet(p)) continue; // kurtyna tylko pod istniejacym lisciem
+
+                double f = 0.5 + 0.34 * Math.sin(dx * 0.8 + dz * 0.4 + p1) + 0.16 * Math.cos(dz * 1.2 - dx * 0.6 + p2) + (random.nextDouble() - 0.5) * 0.30;
+                f = Mth.clamp(f, 0.0, 1.0);
+                int len = outer ? 1 + (int) Math.round(f * lMax) : 1 + random.nextInt(Math.max(1, lMax / 2));
+                for (int i = 1; i <= len; i++) {
+                    if (i > 1 && random.nextFloat() > 0.94f) break;
+                    p.set(top.getX() + dx, top.getY() - 1 - i, top.getZ() + dz);
+                    if (!tryPlaceLeaf(level, foliageSetter, random, config, p)) break;
+                }
+            }
+        }
+    }
+
+    @Override
+    public int foliageHeight(RandomSource random, int treeHeight, TreeConfiguration config) {
+        return 4;
+    }
+
+    @Override
+    public int foliageRadius(RandomSource random, int trunkHeight) {
+        return 4;
+    }
+
+    @Override
+    protected boolean shouldSkipLocation(RandomSource random, int dx, int y, int dz, int currentRadius, boolean doubleTrunk) {
+        return false;
+    }
+}
+
+===== FILE: src\main\java\net\mcreator\wellspring\world\features\treedecorators\BiomtorchLeaveDecorator.java =====
+package net.mcreator.wellspring.world.features.treedecorators;
+
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.SubscribeEvent;
+
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
+import net.minecraft.world.level.levelgen.feature.treedecorators.LeaveVineDecorator;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+
+import net.mcreator.wellspring.init.WellspringModBlocks;
+
+import com.mojang.serialization.MapCodec;
+
+@EventBusSubscriber
+public class BiomtorchLeaveDecorator extends LeaveVineDecorator {
+	public static MapCodec<BiomtorchLeaveDecorator> CODEC = MapCodec.unit(BiomtorchLeaveDecorator::new);
+	public static TreeDecoratorType<?> DECORATOR_TYPE = new TreeDecoratorType<>(CODEC);
+
+	@SubscribeEvent
+	public static void registerTreeDecorator(RegisterEvent event) {
+		event.register(Registries.TREE_DECORATOR_TYPE, Identifier.parse("wellspring:biomtorch_tree_leave_decorator"), () -> DECORATOR_TYPE);
+	}
+
+	public BiomtorchLeaveDecorator() {
+		super(0.25f);
+	}
+
+	@Override
+	protected TreeDecoratorType<?> type() {
+		return DECORATOR_TYPE;
+	}
+
+	@Override
+	public void place(TreeDecorator.Context context) {
+		context.leaves().forEach((blockpos) -> {
+			if (context.random().nextFloat() < 0.25f) {
+				BlockPos pos = blockpos.west();
+				if (context.isAir(pos)) {
+					addVine(pos, Direction.WEST, context);
+				}
+			}
+			if (context.random().nextFloat() < 0.25f) {
+				BlockPos pos = blockpos.east();
+				if (context.isAir(pos)) {
+					addVine(pos, Direction.EAST, context);
+				}
+			}
+			if (context.random().nextFloat() < 0.25f) {
+				BlockPos pos = blockpos.north();
+				if (context.isAir(pos)) {
+					addVine(pos, Direction.NORTH, context);
+				}
+			}
+			if (context.random().nextFloat() < 0.25f) {
+				BlockPos pos = blockpos.south();
+				if (context.isAir(pos)) {
+					addVine(pos, Direction.SOUTH, context);
+				}
+			}
+		});
+	}
+
+	private static void addVine(BlockPos pos, Direction direction, TreeDecorator.Context context) {
+		context.setBlock(pos, WellspringModBlocks.SIFTWOODVINE.get().defaultBlockState());
+		int i = 4;
+		for (BlockPos blockpos = pos.below(); context.isAir(blockpos) && i > 0; --i) {
+			context.setBlock(blockpos, oriented(WellspringModBlocks.SIFTWOODVINE.get().defaultBlockState(), direction));
+			blockpos = blockpos.below();
+		}
+	}
+
+	@SuppressWarnings("deprecation")
+	private static BlockState oriented(BlockState blockstate, Direction direction) {
+		return switch (direction) {
+			case SOUTH -> blockstate.rotate(Rotation.CLOCKWISE_180);
+			case EAST -> blockstate.rotate(Rotation.CLOCKWISE_90);
+			case WEST -> blockstate.rotate(Rotation.COUNTERCLOCKWISE_90);
+			default -> blockstate;
+		};
+	}
+}
+===== FILE: src\main\java\net\mcreator\wellspring\world\features\treedecorators\BiomtorchTrunkDecorator.java =====
+package net.mcreator.wellspring.world.features.treedecorators;
+
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.SubscribeEvent;
+
+import net.minecraft.world.level.levelgen.feature.treedecorators.TrunkVineDecorator;
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+
+import net.mcreator.wellspring.init.WellspringModBlocks;
+
+import com.mojang.serialization.MapCodec;
+
+@EventBusSubscriber
+public class BiomtorchTrunkDecorator extends TrunkVineDecorator {
+	public static MapCodec<BiomtorchTrunkDecorator> CODEC = MapCodec.unit(BiomtorchTrunkDecorator::new);
+	public static TreeDecoratorType<?> DECORATOR_TYPE = new TreeDecoratorType<>(CODEC);
+
+	@SubscribeEvent
+	public static void registerTreeDecorator(RegisterEvent event) {
+		event.register(Registries.TREE_DECORATOR_TYPE, Identifier.parse("wellspring:biomtorch_tree_trunk_decorator"), () -> DECORATOR_TYPE);
+	}
+
+	@Override
+	protected TreeDecoratorType<?> type() {
+		return DECORATOR_TYPE;
+	}
+
+	@Override
+	public void place(TreeDecorator.Context context) {
+		context.logs().forEach(blockpos -> {
+			if (context.random().nextInt(3) > 0) {
+				BlockPos pos = blockpos.west();
+				if (context.isAir(pos)) {
+					context.setBlock(pos, oriented(WellspringModBlocks.SIFTWOODVINE.get().defaultBlockState(), Direction.EAST));
+				}
+			}
+			if (context.random().nextInt(3) > 0) {
+				BlockPos pos = blockpos.east();
+				if (context.isAir(pos)) {
+					context.setBlock(pos, oriented(WellspringModBlocks.SIFTWOODVINE.get().defaultBlockState(), Direction.WEST));
+				}
+			}
+			if (context.random().nextInt(3) > 0) {
+				BlockPos pos = blockpos.north();
+				if (context.isAir(pos)) {
+					context.setBlock(pos, oriented(WellspringModBlocks.SIFTWOODVINE.get().defaultBlockState(), Direction.SOUTH));
+				}
+			}
+			if (context.random().nextInt(3) > 0) {
+				BlockPos pos = blockpos.south();
+				if (context.isAir(pos)) {
+					context.setBlock(pos, oriented(WellspringModBlocks.SIFTWOODVINE.get().defaultBlockState(), Direction.NORTH));
+				}
+			}
+		});
+	}
+
+	@SuppressWarnings("deprecation")
+	private static BlockState oriented(BlockState blockstate, Direction direction) {
+		return switch (direction) {
+			case SOUTH -> blockstate.rotate(Rotation.CLOCKWISE_180);
+			case EAST -> blockstate.rotate(Rotation.CLOCKWISE_90);
+			case WEST -> blockstate.rotate(Rotation.COUNTERCLOCKWISE_90);
+			default -> blockstate;
+		};
+	}
+}
+===== FILE: src\main\java\net\mcreator\wellspring\world\features\treedecorators\HangingVineDecorator.java =====
+package net.mcreator.wellspring.world.features.treedecorators;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
+import net.mcreator.wellspring.init.WellspringModBlocks;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+/**
+ * Pnacza SIFTWOODVINE zwisajace POD lisciem: lancuch zaczyna sie w bloku bezposrednio pod lisciem (gdy tam jest powietrze) i schodzi w dol.
+ * Nie ma pnaczy przy pniu ani obok lisci - bez liscia nad soba pnacze sie nie pojawia.
+ */
+@EventBusSubscriber
+public class HangingVineDecorator extends TreeDecorator {
+    public static final MapCodec<HangingVineDecorator> CODEC = MapCodec.unit(HangingVineDecorator::new);
+    public static final TreeDecoratorType<HangingVineDecorator> DECORATOR_TYPE = new TreeDecoratorType<>(CODEC);
+
+    private static final float CHANCE = 0.07f; // szansa na lancuch pod kazdym lisciem, ktory ma pod soba powietrze
+    private static final int MIN_LEN = 2;
+    private static final int MAX_LEN = 6;
+
+    @SubscribeEvent
+    public static void registerTreeDecorator(RegisterEvent event) {
+        event.register(Registries.TREE_DECORATOR_TYPE, Identifier.parse("wellspring:hanging_vine_decorator"), () -> DECORATOR_TYPE);
+    }
+
+    @Override
+    protected TreeDecoratorType<?> type() {
+        return DECORATOR_TYPE;
+    }
+
+    @Override
+    public void place(TreeDecorator.Context context) {
+        RandomSource random = context.random();
+        context.leaves().forEach(leaf -> {
+            BlockPos below = leaf.below();
+            if (!context.isAir(below)) return;
+            if (random.nextFloat() >= CHANCE) return;
+            Direction face = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+            int length = MIN_LEN + random.nextInt(MAX_LEN - MIN_LEN + 1);
+            BlockPos.MutableBlockPos p = below.mutable();
+            for (int i = 0; i < length && context.isAir(p); i++, p.move(Direction.DOWN)) {
+                context.setBlock(p, oriented(WellspringModBlocks.SIFTWOODVINE.get().defaultBlockState(), face));
+            }
+        });
+    }
+
+    @SuppressWarnings("deprecation")
+    private static BlockState oriented(BlockState blockstate, Direction direction) {
+        return switch (direction) {
+            case SOUTH -> blockstate.rotate(Rotation.CLOCKWISE_180);
+            case EAST -> blockstate.rotate(Rotation.CLOCKWISE_90);
+            case WEST -> blockstate.rotate(Rotation.COUNTERCLOCKWISE_90);
+            default -> blockstate;
+        };
+    }
+}
+
+===== FILE: src\main\java\net\mcreator\wellspring\world\features\trunkplacers\BiomtorchTrunkPlacer.java =====
+package net.mcreator.wellspring.world.features.trunkplacers;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacer;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
+import net.mcreator.wellspring.init.WellspringModBlocks;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+
+@EventBusSubscriber
+public class BiomtorchTrunkPlacer extends TrunkPlacer {
+    public static final MapCodec<BiomtorchTrunkPlacer> CODEC =
+        MapCodec.unit(BiomtorchTrunkPlacer::new);
+
+    public static final TrunkPlacerType<BiomtorchTrunkPlacer> TRUNK_PLACER_TYPE =
+        new TrunkPlacerType<>(CODEC);
+
+    // Taller wood mass and fewer, more substantial leaf masses than v2.
+    public BiomtorchTrunkPlacer() {
+        super(9, 2, 1);
+    }
+
+    @SubscribeEvent
+    public static void registerTrunkPlacer(RegisterEvent event) {
+        event.register(
+            Registries.TRUNK_PLACER_TYPE,
+            Identifier.parse("wellspring:biomtorch_trunk_placer"),
+            () -> TRUNK_PLACER_TYPE
+        );
+    }
+
+    @Override
+    protected TrunkPlacerType<?> type() {
+        return TRUNK_PLACER_TYPE;
+    }
+
+    @Override
+    public List<FoliagePlacer.FoliageAttachment> placeTrunk(
+        WorldGenLevel level,
+        BiConsumer<BlockPos, BlockState> trunkSetter,
+        RandomSource random,
+        int treeHeight,
+        BlockPos origin,
+        TreeConfiguration config
+    ) {
+        List<FoliagePlacer.FoliageAttachment> foliage = new ArrayList<>();
+
+        BlockPos.MutableBlockPos pos = origin.mutable();
+        placeBelowTrunkBlock(level, trunkSetter, random, pos.below(), config);
+
+        // Shallow exposed roots use the separate log block, keeping DRZEWO_SIFTOWE_LOG useful.
+        for (int rootIndex = 0; rootIndex < 2 + random.nextInt(2); rootIndex++) {
+            Direction dir = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+            int len = 1 + random.nextInt(2);
+            BlockPos.MutableBlockPos rootPos = new BlockPos.MutableBlockPos(origin.getX(), origin.getY(), origin.getZ());
+            for (int r = 0; r < len; r++) {
+                rootPos.move(dir);
+                if (level.getBlockState(rootPos).canBeReplaced()) {
+                    BlockState rootState = WellspringModBlocks.DRZEWO_SIFTOWE_LOG.get().defaultBlockState();
+                    if (rootState.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS)) {
+                        rootState = rootState.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS,
+                            dir.getAxis());
+                    }
+                    trunkSetter.accept(rootPos.immutable(), rootState);
+                }
+            }
+        }
+
+        int swayX = 0;
+        int swayZ = 0;
+        List<BlockPos> trunkPath = new ArrayList<>(treeHeight);
+
+        for (int y = 0; y < treeHeight; y++) {
+            if (y > 1 && random.nextFloat() < 0.18f) {
+                swayX = Mth.clamp(swayX + random.nextInt(3) - 1, -1, 1);
+            }
+            if (y > 1 && random.nextFloat() < 0.18f) {
+                swayZ = Mth.clamp(swayZ + random.nextInt(3) - 1, -1, 1);
+            }
+
+            pos.set(origin.getX() + swayX, origin.getY() + y, origin.getZ() + swayZ);
+            placeLog(level, trunkSetter, random, pos, config);
+            trunkPath.add(pos.immutable());
+        }
+
+        // 4â€“5 strong primary limbs, concentrated toward the crown.
+        int branchCount = 3 + (random.nextFloat() < 0.28f ? 1 : 0);
+        int minBranchY = Math.max(6, treeHeight - 7);
+
+        for (int i = 0; i < branchCount; i++) {
+            int y = minBranchY + random.nextInt(Math.max(1, treeHeight - minBranchY));
+            BlockPos start = trunkPath.get(Math.min(y, trunkPath.size() - 1));
+
+            int angle = (i * 360 / branchCount) + random.nextInt(45) - 22;
+            int length = 3 + random.nextInt(2);
+            boolean upward = random.nextFloat() < 0.58f;
+
+            foliage.addAll(placeBranch(
+                level, trunkSetter, random, config, start, angle, length, upward, true
+            ));
+        }
+
+        foliage.add(new FoliagePlacer.FoliageAttachment(
+            trunkPath.get(trunkPath.size() - 1), 0, false
+        ));
+
+        return foliage;
+    }
+
+    private List<FoliagePlacer.FoliageAttachment> placeBranch(
+        WorldGenLevel level,
+        BiConsumer<BlockPos, BlockState> trunkSetter,
+        RandomSource random,
+        TreeConfiguration config,
+        BlockPos start,
+        int angle,
+        int length,
+        boolean upward,
+        boolean canFork
+    ) {
+        List<FoliagePlacer.FoliageAttachment> attachments = new ArrayList<>();
+        BlockPos.MutableBlockPos p = start.mutable();
+
+        double radians = Math.toRadians(angle);
+        double dirX = Math.cos(radians);
+        double dirZ = Math.sin(radians);
+
+        int lastX = p.getX();
+        int lastZ = p.getZ();
+
+        for (int step = 0; step < length; step++) {
+            if (random.nextFloat() < 0.30f) {
+                radians += (random.nextFloat() - 0.5f) * 0.24;
+                dirX = Math.cos(radians);
+                dirZ = Math.sin(radians);
+            }
+
+            int nextX = start.getX() + (int)Math.round(dirX * (step + 1));
+            int nextZ = start.getZ() + (int)Math.round(dirZ * (step + 1));
+            int nextY = start.getY() + (upward
+                ? (int)Math.round((step + 1) * 0.20)
+                : (int)Math.round((step + 1) * 0.05));
+
+            p.set(nextX, nextY, nextZ);
+            placeLogIfFree(level, trunkSetter, random, p, config);
+
+            lastX = p.getX();
+            lastZ = p.getZ();
+
+            // Make the first 1â€“2 branch blocks visibly heavier.
+            if (step < 2 && random.nextFloat() < 0.75f) {
+                Direction side = random.nextBoolean() ? Direction.EAST : Direction.NORTH;
+                BlockPos.MutableBlockPos sidePos =
+                    new BlockPos.MutableBlockPos(p.getX(), p.getY(), p.getZ());
+                sidePos.move(side);
+                placeLogIfFree(level, trunkSetter, random, sidePos, config);
+            }
+        }
+
+        BlockPos end = p.immutable();
+        attachments.add(new FoliagePlacer.FoliageAttachment(end, 0, false));
+
+        if (canFork && length >= 5 && random.nextFloat() < 0.42f) {
+            int forkAngle = angle + (random.nextBoolean() ? 42 : -42);
+            attachments.addAll(placeBranch(
+                level, trunkSetter, random, config, end,
+                forkAngle, 2 + random.nextInt(2), true, false
+            ));
+        }
+
+        return attachments;
+    }
+}
+
+===== FILE: src\main\java\net\mcreator\wellspring\world\features\trunkplacers\RoseateTrunkPlacer.java =====
+package net.mcreator.wellspring.world.features.trunkplacers;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacer;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+
+/**
+ * Pien duzych, prawie kwadratowych drzew roseatebarrens. Wysokosc 9..21 (rozklad trojkatny: ok. 20% male, ok. 60% srednie, ok. 20% duze),
+ * gruba podstawa (3x3 dla duzych, 2x2 dla pozostalych), srodek 2x2, gora 1x1, lekkie wychylenie, kilka krotkich konarow pod korona.
+ * Korona: RoseateFoliagePlacer (wspolna formula promienia: crownRadius).
+ */
+@EventBusSubscriber
+public class RoseateTrunkPlacer extends TrunkPlacer {
+    public static final MapCodec<RoseateTrunkPlacer> CODEC = MapCodec.unit(RoseateTrunkPlacer::new);
+    public static final TrunkPlacerType<RoseateTrunkPlacer> TRUNK_PLACER_TYPE = new TrunkPlacerType<>(CODEC);
+
+    public RoseateTrunkPlacer() {
+        super(9, 7, 5);
+    }
+
+    @SubscribeEvent
+    public static void registerTrunkPlacer(RegisterEvent event) {
+        event.register(Registries.TRUNK_PLACER_TYPE, Identifier.parse("wellspring:roseate_trunk_placer"), () -> TRUNK_PLACER_TYPE);
+    }
+
+    @Override
+    protected TrunkPlacerType<?> type() {
+        return TRUNK_PLACER_TYPE;
+    }
+
+    /** Bazowy promien korony z wysokosci drzewa (wspolny dla pnia i listowia). */
+    public static int crownRadius(int treeHeight) {
+        return Mth.clamp(Math.round(0.34f * treeHeight + 1.5f), 4, 9);
+    }
+
+    private static int[][] footprint(int w) {
+        if (w >= 3) {
+            return new int[][]{{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {0, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}};
+        }
+        if (w == 2) {
+            return new int[][]{{0, 0}, {1, 0}, {0, 1}, {1, 1}};
+        }
+        return new int[][]{{0, 0}};
+    }
+
+    @Override
+    public List<FoliagePlacer.FoliageAttachment> placeTrunk(
+        WorldGenLevel level,
+        BiConsumer<BlockPos, BlockState> trunkSetter,
+        RandomSource random,
+        int treeHeight,
+        BlockPos origin,
+        TreeConfiguration config
+    ) {
+        List<FoliagePlacer.FoliageAttachment> foliage = new ArrayList<>();
+        int h = treeHeight;
+        int baseW = h >= 18 ? 3 : 2;
+        int flare = Math.max(2, Math.round(h * 0.2f));
+        int midTop = h >= 13 ? Math.round(h * 0.55f) : 0;
+
+        for (int[] o : footprint(baseW)) {
+            placeBelowTrunkBlock(level, trunkSetter, random, origin.offset(o[0], -1, o[1]), config);
+        }
+
+        int swayX = 0;
+        int swayZ = 0;
+        List<BlockPos> path = new ArrayList<>(h);
+        BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos(); // placeLogIfFree w 26.1 przyjmuje MutableBlockPos
+        for (int y = 0; y < h; y++) {
+            if (y > 3 && random.nextFloat() < 0.12f) {
+                swayX = Mth.clamp(swayX + random.nextInt(3) - 1, -1, 1);
+            }
+            if (y > 3 && random.nextFloat() < 0.12f) {
+                swayZ = Mth.clamp(swayZ + random.nextInt(3) - 1, -1, 1);
+            }
+            BlockPos center = origin.offset(swayX, y, swayZ);
+            int w = y < flare ? baseW : (y < midTop ? 2 : 1);
+            for (int[] o : footprint(w)) {
+                mp.set(center.getX() + o[0], center.getY(), center.getZ() + o[1]);
+                placeLogIfFree(level, trunkSetter, random, mp, config);
+            }
+            path.add(center);
+        }
+
+        // Krotkie konary pod korona (glownie ukryte w listowiu), zeby korona miala "oparcie".
+        int crown = crownRadius(h);
+        int limbs = 4 + (crown >= 7 ? 2 : 0);
+        for (int i = 0; i < limbs; i++) {
+            double angle = Math.toRadians(i * 360.0 / limbs + random.nextInt(37) - 18);
+            int len = Math.max(2, Math.round(crown * 0.5f) + random.nextInt(2));
+            BlockPos start = path.get(Math.max(0, h - 2 - random.nextInt(2)));
+            for (int step = 1; step <= len; step++) {
+                int x = start.getX() + (int) Math.round(Math.cos(angle) * step);
+                int z = start.getZ() + (int) Math.round(Math.sin(angle) * step);
+                mp.set(x, start.getY() + step / 3, z);
+                placeLogIfFree(level, trunkSetter, random, mp, config);
+            }
+        }
+
+        foliage.add(new FoliagePlacer.FoliageAttachment(path.get(path.size() - 1), 0, false));
+        return foliage;
+    }
+}
+

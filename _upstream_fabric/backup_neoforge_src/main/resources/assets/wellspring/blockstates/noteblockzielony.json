@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wellspring:block/noteblockzielony"
+    },
+    "facing=east": {
+      "model": "wellspring:block/noteblockzielony",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wellspring:block/noteblockzielony",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wellspring:block/noteblockzielony",
+      "y": 270
+    }
+  }
+}

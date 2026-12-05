@@ -1,0 +1,1678 @@
+﻿===== FILE: src\main\java\net\mcreator\wellspring\world\features\foliageplacers\BiomtorchFoliagePlacer.java =====
+package net.mcreator.wellspring.world.features.foliageplacers;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.valueproviders.ConstantInt;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+@EventBusSubscriber
+public class BiomtorchFoliagePlacer extends FoliagePlacer {
+    public static final MapCodec<BiomtorchFoliagePlacer> CODEC =
+        MapCodec.unit(BiomtorchFoliagePlacer::new);
+
+    public static final FoliagePlacerType<BiomtorchFoliagePlacer> FOLIAGE_PLACER_TYPE =
+        new FoliagePlacerType<>(CODEC);
+
+    public BiomtorchFoliagePlacer() {
+        super(ConstantInt.of(2), ConstantInt.of(0));
+    }
+
+    @SubscribeEvent
+    public static void registerFoliagePlacer(RegisterEvent event) {
+        event.register(
+            Registries.FOLIAGE_PLACER_TYPE,
+            Identifier.parse("wellspring:biomtorch_foliage_placer"),
+            () -> FOLIAGE_PLACER_TYPE
+        );
+    }
+
+    @Override
+    protected FoliagePlacerType<?> type() {
+        return FOLIAGE_PLACER_TYPE;
+    }
+
+    @Override
+    protected void createFoliage(
+        WorldGenLevel level,
+        FoliageSetter foliageSetter,
+        RandomSource random,
+        TreeConfiguration config,
+        int treeHeight,
+        FoliageAttachment attachment,
+        int foliageHeight,
+        int leafRadius,
+        int offset
+    ) {
+        BlockPos origin = attachment.pos();
+        int radius = Math.max(2, leafRadius);
+
+        // Three main, broad "shelves" instead of four dense layers.
+        placeLayer(level, foliageSetter, random, config, origin, Math.max(1, radius - 1), 0, 0.20f);
+        placeLayer(level, foliageSetter, random, config, origin.below(), radius, 0, 0.18f);
+        if (random.nextFloat() < 0.55f) {
+            placeLayer(level, foliageSetter, random, config, origin.below(2), Math.max(1, radius - 2), 0, 0.25f);
+        }
+
+        if (random.nextFloat() < 0.42f) {
+            addEdgeChunks(level, foliageSetter, random, config, origin.below(), radius);
+        }
+
+        addHangingCurtains(level, foliageSetter, random, config, origin.below(2), radius);
+    }
+
+    private void placeLayer(
+        WorldGenLevel level,
+        FoliageSetter foliageSetter,
+        RandomSource random,
+        TreeConfiguration config,
+        BlockPos center,
+        int radius,
+        int y,
+        float holeChance
+    ) {
+        int r = Math.max(1, radius);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                double distance = Math.sqrt(dx * dx + dz * dz);
+
+                double edge =
+                    r + 0.25
+                    + Math.sin((dx * 1.7 + dz) * 0.9) * 0.38
+                    + Math.cos((dz * 1.3 - dx) * 0.8) * 0.30;
+
+                if (distance > edge) continue;
+
+                boolean inner = distance < r - 1;
+                if (inner && random.nextFloat() < holeChance) continue;
+
+                pos.setWithOffset(center, dx, y, dz);
+                tryPlaceLeaf(level, foliageSetter, random, config, pos);
+            }
+        }
+    }
+
+    private void addEdgeChunks(
+        WorldGenLevel level,
+        FoliageSetter foliageSetter,
+        RandomSource random,
+        TreeConfiguration config,
+        BlockPos center,
+        int radius
+    ) {
+        int chunks = 1 + random.nextInt(2);
+
+        for (int i = 0; i < chunks; i++) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            int distance = Math.max(2, radius - 1);
+
+            int x = center.getX() + (int)Math.round(Math.cos(angle) * distance);
+            int z = center.getZ() + (int)Math.round(Math.sin(angle) * distance);
+
+            placeLayer(
+                level, foliageSetter, random, config,
+                new BlockPos(x, center.getY(), z),
+                1 + random.nextInt(2), 0, 0.22f
+            );
+        }
+    }
+
+    private void addHangingCurtains(
+        WorldGenLevel level,
+        FoliageSetter foliageSetter,
+        RandomSource random,
+        TreeConfiguration config,
+        BlockPos center,
+        int radius
+    ) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                double distance = Math.sqrt(dx * dx + dz * dz);
+                if (distance < radius - 0.7 || distance > radius + 0.6) continue;
+
+                p.setWithOffset(center, dx, 0, dz);
+                if (!foliageSetter.isSet(p)) continue;
+                if (random.nextFloat() > 0.055f) continue;
+
+                int length = 1 + random.nextInt(4);
+
+                for (int i = 1; i <= length; i++) {
+                    p.setWithOffset(center, dx, -i, dz);
+
+                    float continueChance = i == 1 ? 0.88f : 0.74f;
+                    if (random.nextFloat() > continueChance) break;
+
+                    if (!tryPlaceLeaf(level, foliageSetter, random, config, p)) break;
+
+                    if (i >= 2 && random.nextFloat() < 0.07f) {
+                        Direction side = random.nextBoolean() ? Direction.EAST : Direction.WEST;
+                        BlockPos sidePos = p.relative(side);
+                        tryPlaceLeaf(level, foliageSetter, random, config, sidePos);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public int foliageHeight(RandomSource random, int treeHeight, TreeConfiguration config) {
+        return 2;
+    }
+
+    @Override
+    public int foliageRadius(RandomSource random, int trunkHeight) {
+        return 2 + (random.nextFloat() < 0.35f ? 1 : 0);
+    }
+
+    @Override
+    protected boolean shouldSkipLocation(
+        RandomSource random, int dx, int y, int dz, int currentRadius, boolean doubleTrunk
+    ) {
+        double distance = Math.sqrt(dx * dx + dz * dz);
+        if (distance > currentRadius + 0.30) return true;
+        if (distance < currentRadius - 1) return random.nextFloat() < 0.06f;
+        return random.nextFloat() < 0.11f;
+    }
+}
+
+===== FILE: src\main\java\net\mcreator\wellspring\world\features\foliageplacers\RoseateFoliagePlacer.java =====
+package net.mcreator.wellspring.world.features.foliageplacers;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.valueproviders.ConstantInt;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType;
+import net.mcreator.wellspring.world.features.trunkplacers.RoseateTrunkPlacer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+/**
+ * Korona: prawie kwadratowa (|dx|^3+|dz|^3), 4 warstwy (dach + 2 pelne + dolna z dziurami), wokol krawedzi gesta KURTYNA zwisajacych lisci
+ * o nierownej dlugosci (spokojna zmiennosc + losowosc, postrzepione konce), pojedyncze zwisy takze w srodku. Promien i dlugosc kurtyn rosna z wysokoscia drzewa.
+ */
+@EventBusSubscriber
+public class RoseateFoliagePlacer extends FoliagePlacer {
+    public static final MapCodec<RoseateFoliagePlacer> CODEC = MapCodec.unit(RoseateFoliagePlacer::new);
+    public static final FoliagePlacerType<RoseateFoliagePlacer> FOLIAGE_PLACER_TYPE = new FoliagePlacerType<>(CODEC);
+
+    public RoseateFoliagePlacer() {
+        super(ConstantInt.of(2), ConstantInt.of(0));
+    }
+
+    @SubscribeEvent
+    public static void registerFoliagePlacer(RegisterEvent event) {
+        event.register(Registries.FOLIAGE_PLACER_TYPE, Identifier.parse("wellspring:roseate_foliage_placer"), () -> FOLIAGE_PLACER_TYPE);
+    }
+
+    @Override
+    protected FoliagePlacerType<?> type() {
+        return FOLIAGE_PLACER_TYPE;
+    }
+
+    @Override
+    protected void createFoliage(
+        WorldGenLevel level,
+        FoliageSetter foliageSetter,
+        RandomSource random,
+        TreeConfiguration config,
+        int treeHeight,
+        FoliageAttachment attachment,
+        int foliageHeight,
+        int leafRadius,
+        int offset
+    ) {
+        BlockPos top = attachment.pos();
+        int r = RoseateTrunkPlacer.crownRadius(treeHeight);
+        if (random.nextFloat() < 0.30f) r++;
+        if (random.nextFloat() < 0.20f) r--;
+        r = Mth.clamp(r, 4, 10);
+        double phase = random.nextDouble() * Math.PI * 2.0;
+
+        // Dach, dwie pelne warstwy, dolna warstwa z dziurami (widac pien i pnacza od spodu).
+        placeSquareLayer(level, foliageSetter, random, config, top.above(2), r - 2.6, 0.08f, phase);
+        placeSquareLayer(level, foliageSetter, random, config, top.above(1), r - 1.0, 0.06f, phase);
+        placeSquareLayer(level, foliageSetter, random, config, top, r, 0.05f, phase);
+        placeSquareLayer(level, foliageSetter, random, config, top.below(1), r - 0.4, 0.30f, phase);
+
+        // 1-3 garby na dachu = rozne sylwetki.
+        int bumps = random.nextInt(3) + 1;
+        int span = Math.max(1, r - 3);
+        for (int i = 0; i < bumps; i++) {
+            int bx = random.nextInt(2 * span + 1) - span;
+            int bz = random.nextInt(2 * span + 1) - span;
+            placeSquareLayer(level, foliageSetter, random, config, top.offset(bx, 3, bz), 1.4 + random.nextInt(2), 0.05f, phase);
+        }
+
+        addCurtains(level, foliageSetter, random, config, top, treeHeight, r);
+    }
+
+    private double squareDist(int dx, int dz) {
+        return Math.cbrt(Math.abs((double) dx * dx * dx) + Math.abs((double) dz * dz * dz));
+    }
+
+    private void placeSquareLayer(
+        WorldGenLevel level, FoliageSetter foliageSetter, RandomSource random, TreeConfiguration config,
+        BlockPos center, double radius, float innerHole, double phase
+    ) {
+        int ir = (int) Math.ceil(radius + 1.0);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int dx = -ir; dx <= ir; dx++) {
+            for (int dz = -ir; dz <= ir; dz++) {
+                double d = squareDist(dx, dz);
+                double edge = radius + 0.3 + Math.sin((dx * 1.7 + dz) * 0.9 + phase) * 0.35 + Math.cos((dz * 1.3 - dx) * 0.8 + phase) * 0.30;
+                if (d > edge) continue;
+                if (d < radius - 2.0 && random.nextFloat() < innerHole) continue;
+                pos.setWithOffset(center, dx, 0, dz);
+                tryPlaceLeaf(level, foliageSetter, random, config, pos);
+            }
+        }
+    }
+
+    private void addCurtains(
+        WorldGenLevel level, FoliageSetter foliageSetter, RandomSource random, TreeConfiguration config,
+        BlockPos top, int treeHeight, int r
+    ) {
+        int lMax = Math.max(3, Math.round(0.32f * treeHeight));
+        double p1 = random.nextDouble() * Math.PI * 2.0;
+        double p2 = random.nextDouble() * Math.PI * 2.0;
+        int ir = r + 2;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int dx = -ir; dx <= ir; dx++) {
+            for (int dz = -ir; dz <= ir; dz++) {
+                double d = squareDist(dx, dz);
+                boolean outer = d >= r - 1.7 && d <= r + 0.5;
+                boolean inner = d < r - 1.7;
+                float chance = outer ? 0.70f : (inner ? 0.05f : 0.0f);
+                if (chance <= 0.0f || random.nextFloat() >= chance) continue;
+
+                p.set(top.getX() + dx, top.getY() - 1, top.getZ() + dz);
+                if (!foliageSetter.isSet(p)) continue; // kurtyna tylko pod istniejacym lisciem
+
+                double f = 0.5 + 0.34 * Math.sin(dx * 0.8 + dz * 0.4 + p1) + 0.16 * Math.cos(dz * 1.2 - dx * 0.6 + p2) + (random.nextDouble() - 0.5) * 0.30;
+                f = Mth.clamp(f, 0.0, 1.0);
+                int len = outer ? 1 + (int) Math.round(f * lMax) : 1 + random.nextInt(Math.max(1, lMax / 2));
+                for (int i = 1; i <= len; i++) {
+                    if (i > 1 && random.nextFloat() > 0.94f) break;
+                    p.set(top.getX() + dx, top.getY() - 1 - i, top.getZ() + dz);
+                    if (!tryPlaceLeaf(level, foliageSetter, random, config, p)) break;
+                }
+            }
+        }
+    }
+
+    @Override
+    public int foliageHeight(RandomSource random, int treeHeight, TreeConfiguration config) {
+        return 4;
+    }
+
+    @Override
+    public int foliageRadius(RandomSource random, int trunkHeight) {
+        return 4;
+    }
+
+    @Override
+    protected boolean shouldSkipLocation(RandomSource random, int dx, int y, int dz, int currentRadius, boolean doubleTrunk) {
+        return false;
+    }
+}
+
+===== FILE: src\main\java\net\mcreator\wellspring\world\features\treedecorators\BiomtorchLeaveDecorator.java =====
+package net.mcreator.wellspring.world.features.treedecorators;
+
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.SubscribeEvent;
+
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
+import net.minecraft.world.level.levelgen.feature.treedecorators.LeaveVineDecorator;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+
+import net.mcreator.wellspring.init.WellspringModBlocks;
+
+import com.mojang.serialization.MapCodec;
+
+@EventBusSubscriber
+public class BiomtorchLeaveDecorator extends LeaveVineDecorator {
+	public static MapCodec<BiomtorchLeaveDecorator> CODEC = MapCodec.unit(BiomtorchLeaveDecorator::new);
+	public static TreeDecoratorType<?> DECORATOR_TYPE = new TreeDecoratorType<>(CODEC);
+
+	@SubscribeEvent
+	public static void registerTreeDecorator(RegisterEvent event) {
+		event.register(Registries.TREE_DECORATOR_TYPE, Identifier.parse("wellspring:biomtorch_tree_leave_decorator"), () -> DECORATOR_TYPE);
+	}
+
+	public BiomtorchLeaveDecorator() {
+		super(0.25f);
+	}
+
+	@Override
+	protected TreeDecoratorType<?> type() {
+		return DECORATOR_TYPE;
+	}
+
+	@Override
+	public void place(TreeDecorator.Context context) {
+		context.leaves().forEach((blockpos) -> {
+			if (context.random().nextFloat() < 0.25f) {
+				BlockPos pos = blockpos.west();
+				if (context.isAir(pos)) {
+					addVine(pos, Direction.WEST, context);
+				}
+			}
+			if (context.random().nextFloat() < 0.25f) {
+				BlockPos pos = blockpos.east();
+				if (context.isAir(pos)) {
+					addVine(pos, Direction.EAST, context);
+				}
+			}
+			if (context.random().nextFloat() < 0.25f) {
+				BlockPos pos = blockpos.north();
+				if (context.isAir(pos)) {
+					addVine(pos, Direction.NORTH, context);
+				}
+			}
+			if (context.random().nextFloat() < 0.25f) {
+				BlockPos pos = blockpos.south();
+				if (context.isAir(pos)) {
+					addVine(pos, Direction.SOUTH, context);
+				}
+			}
+		});
+	}
+
+	private static void addVine(BlockPos pos, Direction direction, TreeDecorator.Context context) {
+		context.setBlock(pos, WellspringModBlocks.SIFTWOODVINE.get().defaultBlockState());
+		int i = 4;
+		for (BlockPos blockpos = pos.below(); context.isAir(blockpos) && i > 0; --i) {
+			context.setBlock(blockpos, oriented(WellspringModBlocks.SIFTWOODVINE.get().defaultBlockState(), direction));
+			blockpos = blockpos.below();
+		}
+	}
+
+	@SuppressWarnings("deprecation")
+	private static BlockState oriented(BlockState blockstate, Direction direction) {
+		return switch (direction) {
+			case SOUTH -> blockstate.rotate(Rotation.CLOCKWISE_180);
+			case EAST -> blockstate.rotate(Rotation.CLOCKWISE_90);
+			case WEST -> blockstate.rotate(Rotation.COUNTERCLOCKWISE_90);
+			default -> blockstate;
+		};
+	}
+}
+===== FILE: src\main\java\net\mcreator\wellspring\world\features\treedecorators\BiomtorchTrunkDecorator.java =====
+package net.mcreator.wellspring.world.features.treedecorators;
+
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.SubscribeEvent;
+
+import net.minecraft.world.level.levelgen.feature.treedecorators.TrunkVineDecorator;
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+
+import net.mcreator.wellspring.init.WellspringModBlocks;
+
+import com.mojang.serialization.MapCodec;
+
+@EventBusSubscriber
+public class BiomtorchTrunkDecorator extends TrunkVineDecorator {
+	public static MapCodec<BiomtorchTrunkDecorator> CODEC = MapCodec.unit(BiomtorchTrunkDecorator::new);
+	public static TreeDecoratorType<?> DECORATOR_TYPE = new TreeDecoratorType<>(CODEC);
+
+	@SubscribeEvent
+	public static void registerTreeDecorator(RegisterEvent event) {
+		event.register(Registries.TREE_DECORATOR_TYPE, Identifier.parse("wellspring:biomtorch_tree_trunk_decorator"), () -> DECORATOR_TYPE);
+	}
+
+	@Override
+	protected TreeDecoratorType<?> type() {
+		return DECORATOR_TYPE;
+	}
+
+	@Override
+	public void place(TreeDecorator.Context context) {
+		context.logs().forEach(blockpos -> {
+			if (context.random().nextInt(3) > 0) {
+				BlockPos pos = blockpos.west();
+				if (context.isAir(pos)) {
+					context.setBlock(pos, oriented(WellspringModBlocks.SIFTWOODVINE.get().defaultBlockState(), Direction.EAST));
+				}
+			}
+			if (context.random().nextInt(3) > 0) {
+				BlockPos pos = blockpos.east();
+				if (context.isAir(pos)) {
+					context.setBlock(pos, oriented(WellspringModBlocks.SIFTWOODVINE.get().defaultBlockState(), Direction.WEST));
+				}
+			}
+			if (context.random().nextInt(3) > 0) {
+				BlockPos pos = blockpos.north();
+				if (context.isAir(pos)) {
+					context.setBlock(pos, oriented(WellspringModBlocks.SIFTWOODVINE.get().defaultBlockState(), Direction.SOUTH));
+				}
+			}
+			if (context.random().nextInt(3) > 0) {
+				BlockPos pos = blockpos.south();
+				if (context.isAir(pos)) {
+					context.setBlock(pos, oriented(WellspringModBlocks.SIFTWOODVINE.get().defaultBlockState(), Direction.NORTH));
+				}
+			}
+		});
+	}
+
+	@SuppressWarnings("deprecation")
+	private static BlockState oriented(BlockState blockstate, Direction direction) {
+		return switch (direction) {
+			case SOUTH -> blockstate.rotate(Rotation.CLOCKWISE_180);
+			case EAST -> blockstate.rotate(Rotation.CLOCKWISE_90);
+			case WEST -> blockstate.rotate(Rotation.COUNTERCLOCKWISE_90);
+			default -> blockstate;
+		};
+	}
+}
+===== FILE: src\main\java\net\mcreator\wellspring\world\features\treedecorators\HangingVineDecorator.java =====
+package net.mcreator.wellspring.world.features.treedecorators;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
+import net.mcreator.wellspring.init.WellspringModBlocks;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+/**
+ * Pnacza SIFTWOODVINE zwisajace POD lisciem: lancuch zaczyna sie w bloku bezposrednio pod lisciem (gdy tam jest powietrze) i schodzi w dol.
+ * Nie ma pnaczy przy pniu ani obok lisci - bez liscia nad soba pnacze sie nie pojawia.
+ */
+@EventBusSubscriber
+public class HangingVineDecorator extends TreeDecorator {
+    public static final MapCodec<HangingVineDecorator> CODEC = MapCodec.unit(HangingVineDecorator::new);
+    public static final TreeDecoratorType<HangingVineDecorator> DECORATOR_TYPE = new TreeDecoratorType<>(CODEC);
+
+    private static final float CHANCE = 0.07f; // szansa na lancuch pod kazdym lisciem, ktory ma pod soba powietrze
+    private static final int MIN_LEN = 2;
+    private static final int MAX_LEN = 6;
+
+    @SubscribeEvent
+    public static void registerTreeDecorator(RegisterEvent event) {
+        event.register(Registries.TREE_DECORATOR_TYPE, Identifier.parse("wellspring:hanging_vine_decorator"), () -> DECORATOR_TYPE);
+    }
+
+    @Override
+    protected TreeDecoratorType<?> type() {
+        return DECORATOR_TYPE;
+    }
+
+    @Override
+    public void place(TreeDecorator.Context context) {
+        RandomSource random = context.random();
+        context.leaves().forEach(leaf -> {
+            BlockPos below = leaf.below();
+            if (!context.isAir(below)) return;
+            if (random.nextFloat() >= CHANCE) return;
+            Direction face = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+            int length = MIN_LEN + random.nextInt(MAX_LEN - MIN_LEN + 1);
+            BlockPos.MutableBlockPos p = below.mutable();
+            for (int i = 0; i < length && context.isAir(p); i++, p.move(Direction.DOWN)) {
+                context.setBlock(p, oriented(WellspringModBlocks.SIFTWOODVINE.get().defaultBlockState(), face));
+            }
+        });
+    }
+
+    @SuppressWarnings("deprecation")
+    private static BlockState oriented(BlockState blockstate, Direction direction) {
+        return switch (direction) {
+            case SOUTH -> blockstate.rotate(Rotation.CLOCKWISE_180);
+            case EAST -> blockstate.rotate(Rotation.CLOCKWISE_90);
+            case WEST -> blockstate.rotate(Rotation.COUNTERCLOCKWISE_90);
+            default -> blockstate;
+        };
+    }
+}
+
+===== FILE: src\main\java\net\mcreator\wellspring\world\features\trunkplacers\BiomtorchTrunkPlacer.java =====
+package net.mcreator.wellspring.world.features.trunkplacers;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacer;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
+import net.mcreator.wellspring.init.WellspringModBlocks;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+
+@EventBusSubscriber
+public class BiomtorchTrunkPlacer extends TrunkPlacer {
+    public static final MapCodec<BiomtorchTrunkPlacer> CODEC =
+        MapCodec.unit(BiomtorchTrunkPlacer::new);
+
+    public static final TrunkPlacerType<BiomtorchTrunkPlacer> TRUNK_PLACER_TYPE =
+        new TrunkPlacerType<>(CODEC);
+
+    // Taller wood mass and fewer, more substantial leaf masses than v2.
+    public BiomtorchTrunkPlacer() {
+        super(9, 2, 1);
+    }
+
+    @SubscribeEvent
+    public static void registerTrunkPlacer(RegisterEvent event) {
+        event.register(
+            Registries.TRUNK_PLACER_TYPE,
+            Identifier.parse("wellspring:biomtorch_trunk_placer"),
+            () -> TRUNK_PLACER_TYPE
+        );
+    }
+
+    @Override
+    protected TrunkPlacerType<?> type() {
+        return TRUNK_PLACER_TYPE;
+    }
+
+    @Override
+    public List<FoliagePlacer.FoliageAttachment> placeTrunk(
+        WorldGenLevel level,
+        BiConsumer<BlockPos, BlockState> trunkSetter,
+        RandomSource random,
+        int treeHeight,
+        BlockPos origin,
+        TreeConfiguration config
+    ) {
+        List<FoliagePlacer.FoliageAttachment> foliage = new ArrayList<>();
+
+        BlockPos.MutableBlockPos pos = origin.mutable();
+        placeBelowTrunkBlock(level, trunkSetter, random, pos.below(), config);
+
+        // Shallow exposed roots use the separate log block, keeping DRZEWO_SIFTOWE_LOG useful.
+        for (int rootIndex = 0; rootIndex < 2 + random.nextInt(2); rootIndex++) {
+            Direction dir = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+            int len = 1 + random.nextInt(2);
+            BlockPos.MutableBlockPos rootPos = new BlockPos.MutableBlockPos(origin.getX(), origin.getY(), origin.getZ());
+            for (int r = 0; r < len; r++) {
+                rootPos.move(dir);
+                if (level.getBlockState(rootPos).canBeReplaced()) {
+                    BlockState rootState = WellspringModBlocks.DRZEWO_SIFTOWE_LOG.get().defaultBlockState();
+                    if (rootState.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS)) {
+                        rootState = rootState.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS,
+                            dir.getAxis());
+                    }
+                    trunkSetter.accept(rootPos.immutable(), rootState);
+                }
+            }
+        }
+
+        int swayX = 0;
+        int swayZ = 0;
+        List<BlockPos> trunkPath = new ArrayList<>(treeHeight);
+
+        for (int y = 0; y < treeHeight; y++) {
+            if (y > 1 && random.nextFloat() < 0.18f) {
+                swayX = Mth.clamp(swayX + random.nextInt(3) - 1, -1, 1);
+            }
+            if (y > 1 && random.nextFloat() < 0.18f) {
+                swayZ = Mth.clamp(swayZ + random.nextInt(3) - 1, -1, 1);
+            }
+
+            pos.set(origin.getX() + swayX, origin.getY() + y, origin.getZ() + swayZ);
+            placeLog(level, trunkSetter, random, pos, config);
+            trunkPath.add(pos.immutable());
+        }
+
+        // 4â€“5 strong primary limbs, concentrated toward the crown.
+        int branchCount = 3 + (random.nextFloat() < 0.28f ? 1 : 0);
+        int minBranchY = Math.max(6, treeHeight - 7);
+
+        for (int i = 0; i < branchCount; i++) {
+            int y = minBranchY + random.nextInt(Math.max(1, treeHeight - minBranchY));
+            BlockPos start = trunkPath.get(Math.min(y, trunkPath.size() - 1));
+
+            int angle = (i * 360 / branchCount) + random.nextInt(45) - 22;
+            int length = 3 + random.nextInt(2);
+            boolean upward = random.nextFloat() < 0.58f;
+
+            foliage.addAll(placeBranch(
+                level, trunkSetter, random, config, start, angle, length, upward, true
+            ));
+        }
+
+        foliage.add(new FoliagePlacer.FoliageAttachment(
+            trunkPath.get(trunkPath.size() - 1), 0, false
+        ));
+
+        return foliage;
+    }
+
+    private List<FoliagePlacer.FoliageAttachment> placeBranch(
+        WorldGenLevel level,
+        BiConsumer<BlockPos, BlockState> trunkSetter,
+        RandomSource random,
+        TreeConfiguration config,
+        BlockPos start,
+        int angle,
+        int length,
+        boolean upward,
+        boolean canFork
+    ) {
+        List<FoliagePlacer.FoliageAttachment> attachments = new ArrayList<>();
+        BlockPos.MutableBlockPos p = start.mutable();
+
+        double radians = Math.toRadians(angle);
+        double dirX = Math.cos(radians);
+        double dirZ = Math.sin(radians);
+
+        int lastX = p.getX();
+        int lastZ = p.getZ();
+
+        for (int step = 0; step < length; step++) {
+            if (random.nextFloat() < 0.30f) {
+                radians += (random.nextFloat() - 0.5f) * 0.24;
+                dirX = Math.cos(radians);
+                dirZ = Math.sin(radians);
+            }
+
+            int nextX = start.getX() + (int)Math.round(dirX * (step + 1));
+            int nextZ = start.getZ() + (int)Math.round(dirZ * (step + 1));
+            int nextY = start.getY() + (upward
+                ? (int)Math.round((step + 1) * 0.20)
+                : (int)Math.round((step + 1) * 0.05));
+
+            p.set(nextX, nextY, nextZ);
+            placeLogIfFree(level, trunkSetter, random, p, config);
+
+            lastX = p.getX();
+            lastZ = p.getZ();
+
+            // Make the first 1â€“2 branch blocks visibly heavier.
+            if (step < 2 && random.nextFloat() < 0.75f) {
+                Direction side = random.nextBoolean() ? Direction.EAST : Direction.NORTH;
+                BlockPos.MutableBlockPos sidePos =
+                    new BlockPos.MutableBlockPos(p.getX(), p.getY(), p.getZ());
+                sidePos.move(side);
+                placeLogIfFree(level, trunkSetter, random, sidePos, config);
+            }
+        }
+
+        BlockPos end = p.immutable();
+        attachments.add(new FoliagePlacer.FoliageAttachment(end, 0, false));
+
+        if (canFork && length >= 5 && random.nextFloat() < 0.42f) {
+            int forkAngle = angle + (random.nextBoolean() ? 42 : -42);
+            attachments.addAll(placeBranch(
+                level, trunkSetter, random, config, end,
+                forkAngle, 2 + random.nextInt(2), true, false
+            ));
+        }
+
+        return attachments;
+    }
+}
+
+===== FILE: src\main\java\net\mcreator\wellspring\world\features\trunkplacers\RoseateTrunkPlacer.java =====
+package net.mcreator.wellspring.world.features.trunkplacers;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacer;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+
+/**
+ * Pien duzych, prawie kwadratowych drzew roseatebarrens. Wysokosc 9..21 (rozklad trojkatny: ok. 20% male, ok. 60% srednie, ok. 20% duze),
+ * gruba podstawa (3x3 dla duzych, 2x2 dla pozostalych), srodek 2x2, gora 1x1, lekkie wychylenie, kilka krotkich konarow pod korona.
+ * Korona: RoseateFoliagePlacer (wspolna formula promienia: crownRadius).
+ */
+@EventBusSubscriber
+public class RoseateTrunkPlacer extends TrunkPlacer {
+    public static final MapCodec<RoseateTrunkPlacer> CODEC = MapCodec.unit(RoseateTrunkPlacer::new);
+    public static final TrunkPlacerType<RoseateTrunkPlacer> TRUNK_PLACER_TYPE = new TrunkPlacerType<>(CODEC);
+
+    public RoseateTrunkPlacer() {
+        super(9, 7, 5);
+    }
+
+    @SubscribeEvent
+    public static void registerTrunkPlacer(RegisterEvent event) {
+        event.register(Registries.TRUNK_PLACER_TYPE, Identifier.parse("wellspring:roseate_trunk_placer"), () -> TRUNK_PLACER_TYPE);
+    }
+
+    @Override
+    protected TrunkPlacerType<?> type() {
+        return TRUNK_PLACER_TYPE;
+    }
+
+    /** Bazowy promien korony z wysokosci drzewa (wspolny dla pnia i listowia). */
+    public static int crownRadius(int treeHeight) {
+        return Mth.clamp(Math.round(0.34f * treeHeight + 1.5f), 4, 9);
+    }
+
+    private static int[][] footprint(int w) {
+        if (w >= 3) {
+            return new int[][]{{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {0, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}};
+        }
+        if (w == 2) {
+            return new int[][]{{0, 0}, {1, 0}, {0, 1}, {1, 1}};
+        }
+        return new int[][]{{0, 0}};
+    }
+
+    @Override
+    public List<FoliagePlacer.FoliageAttachment> placeTrunk(
+        WorldGenLevel level,
+        BiConsumer<BlockPos, BlockState> trunkSetter,
+        RandomSource random,
+        int treeHeight,
+        BlockPos origin,
+        TreeConfiguration config
+    ) {
+        List<FoliagePlacer.FoliageAttachment> foliage = new ArrayList<>();
+        int h = treeHeight;
+        int baseW = h >= 18 ? 3 : 2;
+        int flare = Math.max(2, Math.round(h * 0.2f));
+        int midTop = h >= 13 ? Math.round(h * 0.55f) : 0;
+
+        for (int[] o : footprint(baseW)) {
+            placeBelowTrunkBlock(level, trunkSetter, random, origin.offset(o[0], -1, o[1]), config);
+        }
+
+        int swayX = 0;
+        int swayZ = 0;
+        List<BlockPos> path = new ArrayList<>(h);
+        BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos(); // placeLogIfFree w 26.1 przyjmuje MutableBlockPos
+        for (int y = 0; y < h; y++) {
+            if (y > 3 && random.nextFloat() < 0.12f) {
+                swayX = Mth.clamp(swayX + random.nextInt(3) - 1, -1, 1);
+            }
+            if (y > 3 && random.nextFloat() < 0.12f) {
+                swayZ = Mth.clamp(swayZ + random.nextInt(3) - 1, -1, 1);
+            }
+            BlockPos center = origin.offset(swayX, y, swayZ);
+            int w = y < flare ? baseW : (y < midTop ? 2 : 1);
+            for (int[] o : footprint(w)) {
+                mp.set(center.getX() + o[0], center.getY(), center.getZ() + o[1]);
+                placeLogIfFree(level, trunkSetter, random, mp, config);
+            }
+            path.add(center);
+        }
+
+        // Krotkie konary pod korona (glownie ukryte w listowiu), zeby korona miala "oparcie".
+        int crown = crownRadius(h);
+        int limbs = 4 + (crown >= 7 ? 2 : 0);
+        for (int i = 0; i < limbs; i++) {
+            double angle = Math.toRadians(i * 360.0 / limbs + random.nextInt(37) - 18);
+            int len = Math.max(2, Math.round(crown * 0.5f) + random.nextInt(2));
+            BlockPos start = path.get(Math.max(0, h - 2 - random.nextInt(2)));
+            for (int step = 1; step <= len; step++) {
+                int x = start.getX() + (int) Math.round(Math.cos(angle) * step);
+                int z = start.getZ() + (int) Math.round(Math.sin(angle) * step);
+                mp.set(x, start.getY() + step / 3, z);
+                placeLogIfFree(level, trunkSetter, random, mp, config);
+            }
+        }
+
+        foliage.add(new FoliagePlacer.FoliageAttachment(path.get(path.size() - 1), 0, false));
+        return foliage;
+    }
+}
+
+===== FILE: backup_gecko\java\BluubEntity.java =====
+package net.mcreator.wellspring.entity;
+
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.event.EventHooks;
+
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.Identifier;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponents;
+
+import net.mcreator.wellspring.init.WellspringModEntities;
+
+import com.geckolib.util.GeckoLibUtil;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.state.AnimationPoint;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.object.LoopType;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.GeoEntity;
+
+public class BluubEntity extends TamableAnimal implements GeoEntity {
+	public static final EntityDataAccessor<Boolean> SHOOT = SynchedEntityData.defineId(BluubEntity.class, EntityDataSerializers.BOOLEAN);
+	public static final EntityDataAccessor<String> ANIMATION = SynchedEntityData.defineId(BluubEntity.class, EntityDataSerializers.STRING);
+	public static final EntityDataAccessor<String> TEXTURE = SynchedEntityData.defineId(BluubEntity.class, EntityDataSerializers.STRING);
+	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+	private boolean swinging;
+	private boolean lastloop;
+	private long lastSwing;
+	public String animationprocedure = "empty";
+
+	public BluubEntity(EntityType<BluubEntity> type, Level world) {
+		super(type, world);
+		xpReward = 0;
+		setNoAi(false);
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(SHOOT, false);
+		builder.define(ANIMATION, "undefined");
+		builder.define(TEXTURE, "teksturabluba-autorska-nowsza");
+	}
+
+	public void setTexture(String texture) {
+		this.entityData.set(TEXTURE, texture);
+	}
+
+	public String getTexture() {
+		return this.entityData.get(TEXTURE);
+	}
+
+	@Override
+	protected void registerGoals() {
+		super.registerGoals();
+		this.goalSelector.addGoal(1, new RandomStrollGoal(this, 0.6));
+		this.goalSelector.addGoal(2, new RandomLookAroundGoal(this));
+		this.goalSelector.addGoal(3, new FloatGoal(this));
+		this.goalSelector.addGoal(4, new FollowOwnerGoal(this, 0.6, (float) 10, (float) 2));
+	}
+
+	@Override
+	public SoundEvent getAmbientSound() {
+		return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("wellspring:dzwiekbluba"));
+	}
+
+	@Override
+	public SoundEvent getHurtSound(DamageSource ds) {
+		return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.generic.hurt"));
+	}
+
+	@Override
+	public SoundEvent getDeathSound() {
+		return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.generic.death"));
+	}
+
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource damagesource, float amount) {
+		if (damagesource.is(DamageTypes.FALL))
+			return false;
+		return super.hurtServer(level, damagesource, amount);
+	}
+
+	@Override
+	public void addAdditionalSaveData(ValueOutput valueOutput) {
+		super.addAdditionalSaveData(valueOutput);
+		valueOutput.putString("Texture", this.getTexture());
+		valueOutput.putString("AnimationProcedure", this.entityData.get(ANIMATION));
+	}
+
+	@Override
+	public void readAdditionalSaveData(ValueInput valueInput) {
+		super.readAdditionalSaveData(valueInput);
+		this.setTexture(valueInput.getStringOr("Texture", "teksturabluba-autorska-nowsza"));
+		this.entityData.set(ANIMATION, valueInput.getStringOr("AnimationProcedure", "undefined"));
+	}
+
+	@Override
+	public InteractionResult mobInteract(Player sourceentity, InteractionHand hand) {
+		ItemStack itemstack = sourceentity.getItemInHand(hand);
+		InteractionResult retval = InteractionResult.SUCCESS;
+		Item item = itemstack.getItem();
+		if (itemstack.getItem() instanceof SpawnEggItem) {
+			retval = super.mobInteract(sourceentity, hand);
+		} else if (this.level().isClientSide()) {
+			retval = (this.isTame() && this.isOwnedBy(sourceentity) || this.isFood(itemstack)) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+		} else {
+			if (this.isTame()) {
+				if (this.isOwnedBy(sourceentity)) {
+					if (this.isFood(itemstack) && this.getHealth() < this.getMaxHealth()) {
+						this.usePlayerItem(sourceentity, hand, itemstack);
+						FoodProperties foodproperties = itemstack.get(DataComponents.FOOD);
+						float nutrition = foodproperties != null ? (float) foodproperties.nutrition() : 1;
+						this.heal(nutrition);
+						retval = InteractionResult.SUCCESS;
+					} else if (this.isFood(itemstack) && this.getHealth() < this.getMaxHealth()) {
+						this.usePlayerItem(sourceentity, hand, itemstack);
+						this.heal(4);
+						retval = InteractionResult.SUCCESS;
+					} else {
+						retval = super.mobInteract(sourceentity, hand);
+					}
+				}
+			} else if (this.isFood(itemstack)) {
+				this.usePlayerItem(sourceentity, hand, itemstack);
+				if (this.random.nextInt(3) == 0 && !EventHooks.onAnimalTame(this, sourceentity)) {
+					this.tame(sourceentity);
+					this.level().broadcastEntityEvent(this, (byte) 7);
+				} else {
+					this.level().broadcastEntityEvent(this, (byte) 6);
+				}
+				this.setPersistenceRequired();
+				retval = InteractionResult.SUCCESS;
+			} else {
+				retval = super.mobInteract(sourceentity, hand);
+				if (retval == InteractionResult.SUCCESS || retval == InteractionResult.CONSUME)
+					this.setPersistenceRequired();
+			}
+		}
+		return retval;
+	}
+
+	@Override
+	public void baseTick() {
+		super.baseTick();
+		this.refreshDimensions();
+	}
+
+	@Override
+	public EntityDimensions getDefaultDimensions(Pose pose) {
+		return super.getDefaultDimensions(pose).scale(1f);
+	}
+
+	@Override
+	public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageable) {
+		return WellspringModEntities.BLUUB.get().create(serverWorld, EntitySpawnReason.BREEDING);
+	}
+
+	@Override
+	public boolean isFood(ItemStack stack) {
+		return Ingredient.of(Items.ECHO_SHARD).test(stack);
+	}
+
+	@Override
+	public void aiStep() {
+		super.aiStep();
+		this.updateSwingTime();
+	}
+
+	public static void init(RegisterSpawnPlacementsEvent event) {
+		event.register(WellspringModEntities.BLUUB.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+				(entityType, world, reason, pos, random) -> (world.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON) && world.getRawBrightness(pos, 0) > 8), RegisterSpawnPlacementsEvent.Operation.REPLACE);
+	}
+
+	public static AttributeSupplier.Builder createAttributes() {
+		AttributeSupplier.Builder builder = Mob.createMobAttributes();
+		builder = builder.add(Attributes.MOVEMENT_SPEED, 0.3);
+		builder = builder.add(Attributes.MAX_HEALTH, 10);
+		builder = builder.add(Attributes.ARMOR, 0);
+		builder = builder.add(Attributes.ATTACK_DAMAGE, 3);
+		builder = builder.add(Attributes.FOLLOW_RANGE, 16);
+		builder = builder.add(Attributes.STEP_HEIGHT, 0.6);
+		return builder;
+	}
+
+	private PlayState movementPredicate(AnimationTest<BluubEntity> event) {
+		if (this.animationprocedure.equals("empty")) {
+			if (event.isMoving()
+
+			) {
+				return event.setAndContinue(RawAnimation.begin().thenLoop("blubanimationwalk"));
+			}
+			return event.setAndContinue(RawAnimation.begin().thenLoop("blubanimationidle"));
+		}
+		return PlayState.STOP;
+	}
+
+	String prevAnim = "empty";
+
+	private PlayState procedurePredicate(AnimationTest<BluubEntity> event) {
+		if (!animationprocedure.equals("empty") && hasPlayOnceAnimationFinished(event.controller()) || (!this.animationprocedure.equals(prevAnim) && !this.animationprocedure.equals("empty"))) {
+			if (!this.animationprocedure.equals(prevAnim))
+				event.controller().reset();
+			event.controller().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
+			if (hasPlayOnceAnimationFinished(event.controller())) {
+				this.animationprocedure = "empty";
+				event.controller().reset();
+			}
+		} else if (animationprocedure.equals("empty")) {
+			prevAnim = "empty";
+			return PlayState.STOP;
+		}
+		prevAnim = this.animationprocedure;
+		return PlayState.CONTINUE;
+	}
+
+	private static boolean hasPlayOnceAnimationFinished(AnimationController<?> controller) {
+		if (!controller.hasAnimationFinished())
+			return false;
+		AnimationPoint point = controller.getCurrentAnimationPoint();
+		if (point == null)
+			return true;
+		LoopType loopType = point.loopType() == LoopType.DEFAULT ? point.animation().loopType() : point.loopType();
+		return loopType != LoopType.HOLD_ON_LAST_FRAME && loopType != LoopType.LOOP;
+	}
+
+	/**
+	 * Custom death animation length. XP/loot are already dropped by LivingEntity#die
+	 * via dropAllDeathLoot -> dropExperience(ServerLevel, Entity); do not re-drop here.
+	 */
+	@Override
+	protected void tickDeath() {
+		++this.deathTime;
+		if (this.deathTime == 20) {
+			this.remove(BluubEntity.RemovalReason.KILLED);
+		}
+	}
+
+	public String getSyncedAnimation() {
+		return this.entityData.get(ANIMATION);
+	}
+
+	public void setAnimation(String animation) {
+		this.entityData.set(ANIMATION, animation);
+		this.animationprocedure = animation;
+	}
+
+	/**
+	 * Moves whatever procedures wrote into the synched controller slots over to the
+	 * fields the AnimationControllers read, the same way EntityAnimationFactory
+	 * handles the built-in "procedure" controller.
+	 */
+	public void applySyncedControllerAnimations() {
+	}
+
+	/**
+	 * Plays an animation on a named controller. A blank or unknown controller name
+	 * falls back to the built-in "procedure" controller, so procedures written
+	 * before custom controllers existed keep behaving exactly as before.
+	 */
+	public void setControllerAnimation(String controller, String animation) {
+		if (controller == null || controller.isBlank()) {
+			this.setAnimation(animation);
+			return;
+		}
+		switch (controller) {
+			default -> this.setAnimation(animation);
+		}
+	}
+
+	/** Currently playing animation on a named controller, or "empty" if idle. */
+	public String getControllerAnimation(String controller) {
+		if (controller == null || controller.isBlank())
+			return this.animationprocedure;
+		return switch (controller) {
+			default -> this.animationprocedure;
+		};
+	}
+
+	@Override
+	public void registerControllers(AnimatableManager.ControllerRegistrar data) {
+		data.add(new AnimationController<>("movement", 6, this::movementPredicate));
+		data.add(new AnimationController<>("procedure", 6, this::procedurePredicate));
+	}
+
+	@Override
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
+		return this.cache;
+	}
+}
+===== FILE: backup_gecko\java\BluubModel.java =====
+package net.mcreator.wellspring.entity.model;
+
+import net.minecraft.resources.Identifier;
+
+import net.mcreator.wellspring.entity.BluubVariants;
+import net.mcreator.wellspring.entity.BluubEntity;
+
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.model.DefaultedEntityGeoModel;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.cache.GeckoLibResources;
+
+public class BluubModel extends DefaultedEntityGeoModel<BluubEntity> {
+
+    public static final DataTicket<String> TEXTURE = DataTicket.create("wellspring_bluub_texture", String.class);
+
+    /** Flat layout fallback when assets were imported without entity/ subfolders. */
+    private static final Identifier MODEL_FLAT = Identifier.fromNamespaceAndPath("wellspring", "bluubsnowy");
+    private static final Identifier ANIM_FLAT = Identifier.fromNamespaceAndPath("wellspring", "bluubsnowy");
+
+    /** Wariant ichorowy: geckolib/models/[entity/]blub-ichor-wariant.geo.json, animacje: geckolib/animations/[entity/]blub-ichor-wariant.animation.json */
+    private static final Identifier MODEL_ICHOR = Identifier.fromNamespaceAndPath("wellspring", "entity/blub-ichor-wariant");
+    private static final Identifier MODEL_ICHOR_FLAT = Identifier.fromNamespaceAndPath("wellspring", "blub-ichor-wariant");
+
+    public BluubModel() {
+        // DefaultedEntityGeoModel prefixes model/anim keys with entity/
+        // matching: geckolib/models/entity/<path> and geckolib/animations/entity/<path>
+        super(Identifier.fromNamespaceAndPath("wellspring", "bluubsnowy"));
+    }
+
+    @Override
+    public Identifier getModelResource(GeoRenderState renderState) {
+        String texture = renderState.getOrDefaultGeckolibData(TEXTURE, BluubVariants.DEFAULT_TEXTURE);
+        if (BluubVariants.ICHOR_TEXTURE.equals(texture)) {
+            var models = GeckoLibResources.getBakedModels().cache();
+            if (models.containsKey(MODEL_ICHOR))
+                return MODEL_ICHOR;
+            if (models.containsKey(MODEL_ICHOR_FLAT))
+                return MODEL_ICHOR_FLAT;
+        }
+        Identifier preferred = super.getModelResource(renderState);
+        if (GeckoLibResources.getBakedModels().cache().containsKey(preferred))
+            return preferred;
+        return MODEL_FLAT;
+    }
+
+    @Override
+    public Identifier getAnimationResource(BluubEntity animatable) {
+        if (BluubVariants.ICHOR_TEXTURE.equals(animatable.getTexture())) {
+            var anims = GeckoLibResources.getBakedAnimations().cache();
+            if (anims.containsKey(MODEL_ICHOR))
+                return MODEL_ICHOR;
+            if (anims.containsKey(MODEL_ICHOR_FLAT))
+                return MODEL_ICHOR_FLAT;
+            // brak osobnego pliku animacji wariantu -> animacje podstawowego bluba (nazwy animacji musza sie zgadzac z kosciami modelu)
+        }
+        Identifier preferred = super.getAnimationResource(animatable);
+        if (GeckoLibResources.getBakedAnimations().cache().containsKey(preferred))
+            return preferred;
+        return ANIM_FLAT;
+    }
+
+    @Override
+    public Identifier[] getAnimationResourceFallbacks(BluubEntity animatable) {
+        return new Identifier[]{ANIM_FLAT};
+    }
+
+    /**
+     * MCreator stores entity textures under textures/entities/ (plural),
+     * not GeckoLib DefaultedEntityGeoModel's textures/entity/.
+     */
+    @Override
+    public Identifier getTextureResource(GeoRenderState renderState) {
+        String texture = renderState.getOrDefaultGeckolibData(TEXTURE, BluubVariants.DEFAULT_TEXTURE);
+        return Identifier.fromNamespaceAndPath("wellspring", "textures/entities/" + texture + ".png");
+    }
+
+    @Override
+    public void addAdditionalStateData(BluubEntity animatable, Object relatedObject, GeoRenderState renderState) {
+        renderState.addGeckolibData(TEXTURE, animatable.getTexture());
+    }
+}
+
+===== FILE: backup_gecko\java\BluubRenderer.java =====
+package net.mcreator.wellspring.client.renderer;
+
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+
+import net.mcreator.wellspring.entity.model.BluubModel;
+import net.mcreator.wellspring.entity.BluubEntity;
+
+import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.constant.dataticket.DataTicket;
+
+public class BluubRenderer extends GeoEntityRenderer<BluubEntity, LivingEntityRenderState> {
+	public static final DataTicket<Float> VISUAL_SCALE = DataTicket.create("wellspring_bluub_visual_scale", Float.class);
+
+	public BluubRenderer(EntityRendererProvider.Context context) {
+		super(context, new BluubModel());
+		this.shadowRadius = 0.5f;
+	}
+
+	@Override
+	public RenderType getRenderType(LivingEntityRenderState renderState, Identifier texture) {
+		if (!renderState.isInvisible)
+			return RenderTypes.entityTranslucent(texture);
+		return super.getRenderType(renderState, texture);
+	}
+
+	@Override
+	public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> renderPassInfo, BoneSnapshots snapshots) {
+		// Hide Blockbench utility bones (same as before)
+		snapshots.ifPresent("hitbox", snapshot -> snapshot.skipRender(true).skipChildrenRender(true));
+		snapshots.ifPresent("tag_name", snapshot -> snapshot.skipRender(true).skipChildrenRender(true));
+		// The head rotation is now done with this render helper to target the bone
+	}
+}
+===== FILE: backup_gecko\java\SeedlingEntity.java =====
+package net.mcreator.wellspring.entity;
+
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.core.registries.BuiltInRegistries;
+
+import net.mcreator.wellspring.init.WellspringModEntities;
+
+import com.geckolib.util.GeckoLibUtil;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.state.AnimationPoint;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.object.LoopType;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.GeoEntity;
+
+public class SeedlingEntity extends Monster implements GeoEntity {
+	public static final EntityDataAccessor<Boolean> SHOOT = SynchedEntityData.defineId(SeedlingEntity.class, EntityDataSerializers.BOOLEAN);
+	public static final EntityDataAccessor<String> ANIMATION = SynchedEntityData.defineId(SeedlingEntity.class, EntityDataSerializers.STRING);
+	public static final EntityDataAccessor<String> TEXTURE = SynchedEntityData.defineId(SeedlingEntity.class, EntityDataSerializers.STRING);
+	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+	private boolean swinging;
+	private boolean lastloop;
+	private long lastSwing;
+	public String animationprocedure = "empty";
+
+	public SeedlingEntity(EntityType<SeedlingEntity> type, Level world) {
+		super(type, world);
+		xpReward = 0;
+		setNoAi(false);
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(SHOOT, false);
+		builder.define(ANIMATION, "undefined");
+		builder.define(TEXTURE, "teksturaseedlinga");
+	}
+
+	public void setTexture(String texture) {
+		this.entityData.set(TEXTURE, texture);
+	}
+
+	public String getTexture() {
+		return this.entityData.get(TEXTURE);
+	}
+
+	@Override
+	protected void registerGoals() {
+		super.registerGoals();
+		this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2, false) {
+			@Override
+			protected boolean canPerformAttack(LivingEntity entity) {
+				return this.isTimeToAttack() && this.mob.distanceToSqr(entity) < (this.mob.getBbWidth() * this.mob.getBbWidth() + entity.getBbWidth()) && this.mob.getSensing().hasLineOfSight(entity);
+			}
+		});
+		this.goalSelector.addGoal(2, new RandomStrollGoal(this, 1));
+		this.targetSelector.addGoal(3, new HurtByTargetGoal(this));
+		this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
+		this.goalSelector.addGoal(5, new FloatGoal(this));
+	}
+
+	@Override
+	public SoundEvent getAmbientSound() {
+		return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("wellspring:seedling-idle"));
+	}
+
+	@Override
+	public SoundEvent getHurtSound(DamageSource ds) {
+		return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("wellspring:seedling-hurt"));
+	}
+
+	@Override
+	public SoundEvent getDeathSound() {
+		return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("wellspring:seedling-death"));
+	}
+
+	@Override
+	public void addAdditionalSaveData(ValueOutput valueOutput) {
+		super.addAdditionalSaveData(valueOutput);
+		valueOutput.putString("Texture", this.getTexture());
+		valueOutput.putString("AnimationProcedure", this.entityData.get(ANIMATION));
+	}
+
+	@Override
+	public void readAdditionalSaveData(ValueInput valueInput) {
+		super.readAdditionalSaveData(valueInput);
+		this.setTexture(valueInput.getStringOr("Texture", "teksturaseedlinga"));
+		this.entityData.set(ANIMATION, valueInput.getStringOr("AnimationProcedure", "undefined"));
+	}
+
+	@Override
+	public void baseTick() {
+		super.baseTick();
+		this.refreshDimensions();
+	}
+
+	@Override
+	public EntityDimensions getDefaultDimensions(Pose pose) {
+		return super.getDefaultDimensions(pose).scale(1f);
+	}
+
+	public static void init(RegisterSpawnPlacementsEvent event) {
+		event.register(WellspringModEntities.SEEDLING.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+				(entityType, world, reason, pos, random) -> (world.getDifficulty() != Difficulty.PEACEFUL && Monster.isDarkEnoughToSpawn(world, pos, random) && Mob.checkMobSpawnRules(entityType, world, reason, pos, random)),
+				RegisterSpawnPlacementsEvent.Operation.REPLACE);
+	}
+
+	public static AttributeSupplier.Builder createAttributes() {
+		AttributeSupplier.Builder builder = Mob.createMobAttributes();
+		builder = builder.add(Attributes.MOVEMENT_SPEED, 0.3);
+		builder = builder.add(Attributes.MAX_HEALTH, 10);
+		builder = builder.add(Attributes.ARMOR, 0);
+		builder = builder.add(Attributes.ATTACK_DAMAGE, 3);
+		builder = builder.add(Attributes.FOLLOW_RANGE, 16);
+		builder = builder.add(Attributes.STEP_HEIGHT, 0.6);
+		return builder;
+	}
+
+	private PlayState movementPredicate(AnimationTest<SeedlingEntity> event) {
+		if (this.animationprocedure.equals("empty")) {
+			if (event.isMoving()
+
+			) {
+				return event.setAndContinue(RawAnimation.begin().thenLoop("animation.walk"));
+			}
+			return event.setAndContinue(RawAnimation.begin().thenLoop("animation.idle"));
+		}
+		return PlayState.STOP;
+	}
+
+	String prevAnim = "empty";
+
+	private PlayState procedurePredicate(AnimationTest<SeedlingEntity> event) {
+		if (!animationprocedure.equals("empty") && hasPlayOnceAnimationFinished(event.controller()) || (!this.animationprocedure.equals(prevAnim) && !this.animationprocedure.equals("empty"))) {
+			if (!this.animationprocedure.equals(prevAnim))
+				event.controller().reset();
+			event.controller().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
+			if (hasPlayOnceAnimationFinished(event.controller())) {
+				this.animationprocedure = "empty";
+				event.controller().reset();
+			}
+		} else if (animationprocedure.equals("empty")) {
+			prevAnim = "empty";
+			return PlayState.STOP;
+		}
+		prevAnim = this.animationprocedure;
+		return PlayState.CONTINUE;
+	}
+
+	private static boolean hasPlayOnceAnimationFinished(AnimationController<?> controller) {
+		if (!controller.hasAnimationFinished())
+			return false;
+		AnimationPoint point = controller.getCurrentAnimationPoint();
+		if (point == null)
+			return true;
+		LoopType loopType = point.loopType() == LoopType.DEFAULT ? point.animation().loopType() : point.loopType();
+		return loopType != LoopType.HOLD_ON_LAST_FRAME && loopType != LoopType.LOOP;
+	}
+
+	/**
+	 * Custom death animation length. XP/loot are already dropped by LivingEntity#die
+	 * via dropAllDeathLoot -> dropExperience(ServerLevel, Entity); do not re-drop here.
+	 */
+	@Override
+	protected void tickDeath() {
+		++this.deathTime;
+		if (this.deathTime == 20) {
+			this.remove(SeedlingEntity.RemovalReason.KILLED);
+		}
+	}
+
+	public String getSyncedAnimation() {
+		return this.entityData.get(ANIMATION);
+	}
+
+	public void setAnimation(String animation) {
+		this.entityData.set(ANIMATION, animation);
+		this.animationprocedure = animation;
+	}
+
+	/**
+	 * Moves whatever procedures wrote into the synched controller slots over to the
+	 * fields the AnimationControllers read, the same way EntityAnimationFactory
+	 * handles the built-in "procedure" controller.
+	 */
+	public void applySyncedControllerAnimations() {
+	}
+
+	/**
+	 * Plays an animation on a named controller. A blank or unknown controller name
+	 * falls back to the built-in "procedure" controller, so procedures written
+	 * before custom controllers existed keep behaving exactly as before.
+	 */
+	public void setControllerAnimation(String controller, String animation) {
+		if (controller == null || controller.isBlank()) {
+			this.setAnimation(animation);
+			return;
+		}
+		switch (controller) {
+			default -> this.setAnimation(animation);
+		}
+	}
+
+	/** Currently playing animation on a named controller, or "empty" if idle. */
+	public String getControllerAnimation(String controller) {
+		if (controller == null || controller.isBlank())
+			return this.animationprocedure;
+		return switch (controller) {
+			default -> this.animationprocedure;
+		};
+	}
+
+	@Override
+	public void registerControllers(AnimatableManager.ControllerRegistrar data) {
+		data.add(new AnimationController<>("movement", 4, this::movementPredicate));
+		data.add(new AnimationController<>("procedure", 4, this::procedurePredicate));
+	}
+
+	@Override
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
+		return this.cache;
+	}
+}
+===== FILE: backup_gecko\java\SeedlingModel.java =====
+package net.mcreator.wellspring.entity.model;
+
+import net.minecraft.resources.Identifier;
+
+import net.mcreator.wellspring.entity.SeedlingEntity;
+
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.model.DefaultedEntityGeoModel;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.cache.GeckoLibResources;
+
+public class SeedlingModel extends DefaultedEntityGeoModel<SeedlingEntity> {
+	public static final DataTicket<String> TEXTURE = DataTicket.create("wellspring_seedling_texture", String.class);
+	/** Flat layout fallback when assets were imported without entity/ subfolders. */
+	private static final Identifier MODEL_FLAT = Identifier.fromNamespaceAndPath("wellspring", "seedlingmodel");
+	private static final Identifier ANIM_FLAT = Identifier.fromNamespaceAndPath("wellspring", "seedlingmodel");
+
+	public SeedlingModel() {
+		// DefaultedEntityGeoModel prefixes model/anim keys with entity/
+		// matching: geckolib/models/entity/<path> and geckolib/animations/entity/<path>
+		super(Identifier.fromNamespaceAndPath("wellspring", "seedlingmodel"));
+	}
+
+	@Override
+	public Identifier getModelResource(GeoRenderState renderState) {
+		Identifier preferred = super.getModelResource(renderState);
+		if (GeckoLibResources.getBakedModels().cache().containsKey(preferred))
+			return preferred;
+		return MODEL_FLAT;
+	}
+
+	@Override
+	public Identifier getAnimationResource(SeedlingEntity animatable) {
+		Identifier preferred = super.getAnimationResource(animatable);
+		if (GeckoLibResources.getBakedAnimations().cache().containsKey(preferred))
+			return preferred;
+		return ANIM_FLAT;
+	}
+
+	@Override
+	public Identifier[] getAnimationResourceFallbacks(SeedlingEntity animatable) {
+		return new Identifier[]{ANIM_FLAT};
+	}
+
+	/**
+	 * MCreator stores entity textures under textures/entities/ (plural),
+	 * not GeckoLib DefaultedEntityGeoModel's textures/entity/.
+	 */
+	@Override
+	public Identifier getTextureResource(GeoRenderState renderState) {
+		String texture = renderState.getOrDefaultGeckolibData(TEXTURE, "teksturaseedlinga");
+		return Identifier.fromNamespaceAndPath("wellspring", "textures/entities/" + texture + ".png");
+	}
+
+	@Override
+	public void addAdditionalStateData(SeedlingEntity animatable, Object relatedObject, GeoRenderState renderState) {
+		renderState.addGeckolibData(TEXTURE, animatable.getTexture());
+	}
+}
+===== FILE: backup_gecko\java\SeedlingRenderer.java =====
+package net.mcreator.wellspring.client.renderer;
+
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+
+import net.mcreator.wellspring.entity.model.SeedlingModel;
+import net.mcreator.wellspring.entity.SeedlingEntity;
+
+import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.constant.dataticket.DataTicket;
+
+public class SeedlingRenderer extends GeoEntityRenderer<SeedlingEntity, LivingEntityRenderState> {
+	public static final DataTicket<Float> VISUAL_SCALE = DataTicket.create("wellspring_seedling_visual_scale", Float.class);
+
+	public SeedlingRenderer(EntityRendererProvider.Context context) {
+		super(context, new SeedlingModel());
+		this.shadowRadius = 0.5f;
+	}
+
+	@Override
+	public RenderType getRenderType(LivingEntityRenderState renderState, Identifier texture) {
+		if (!renderState.isInvisible)
+			return RenderTypes.entityTranslucent(texture);
+		return super.getRenderType(renderState, texture);
+	}
+
+	@Override
+	public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> renderPassInfo, BoneSnapshots snapshots) {
+		// Hide Blockbench utility bones (same as before)
+		snapshots.ifPresent("hitbox", snapshot -> snapshot.skipRender(true).skipChildrenRender(true));
+		snapshots.ifPresent("tag_name", snapshot -> snapshot.skipRender(true).skipChildrenRender(true));
+		// The head rotation is now done with this render helper to target the bone
+	}
+}

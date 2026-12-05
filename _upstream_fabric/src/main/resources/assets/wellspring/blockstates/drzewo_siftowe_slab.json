@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "wellspring:block/drzewo_siftowe_slab"
+    },
+    "type=top": {
+      "model": "wellspring:block/drzewo_siftowe_slab_top"
+    },
+    "type=double": {
+      "model": "wellspring:block/drzewo_siftowe_slab_full"
+    }
+  }
+}

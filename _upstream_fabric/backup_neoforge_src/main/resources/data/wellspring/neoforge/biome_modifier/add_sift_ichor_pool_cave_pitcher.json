@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "wellspring:pitcher",
+  "features": "wellspring:sift_ichor_pool_cave_pitcher",
+  "step": "lakes"
+}

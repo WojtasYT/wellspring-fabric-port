@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:spring_feature",
+  "config": {
+    "state": {
+      "Name": "wellspring:ichor",
+      "Properties": {
+        "falling": "true"
+      }
+    },
+    "requires_block_below": true,
+    "rock_count": 4,
+    "hole_count": 1,
+    "valid_blocks": [
+      "wellspring:siftsculk",
+      "wellspring:zdrowysculk",
+      "wellspring:czerwonysculk",
+      "wellspring:clearsculk",
+      "wellspring:siftells",
+      "wellspring:pinksiftgrassblock",
+      "wellspring:pinksiftdefaultblock"
+    ]
+  }
+}

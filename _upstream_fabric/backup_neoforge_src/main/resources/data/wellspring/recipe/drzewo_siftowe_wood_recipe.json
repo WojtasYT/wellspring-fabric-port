@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "bark",
+  "category": "building",
+  "pattern": [
+    "aa",
+    "aa"
+  ],
+  "key": {
+    "a": "wellspring:drzewo_siftowe_log"
+  },
+  "result": {
+    "id": "wellspring:drzewo_siftowe_wood",
+    "count": 3
+  }
+}

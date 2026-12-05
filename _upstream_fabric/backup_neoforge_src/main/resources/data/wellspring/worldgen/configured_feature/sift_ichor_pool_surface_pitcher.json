@@ -1,0 +1,78 @@
+{
+  "type": "wellspring:ichor_pool",
+  "config": {
+    "fluid": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "wellspring:ichor",
+        "Properties": {
+          "level": "0"
+        }
+      }
+    },
+    "rim": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "wellspring:czerwonysculk"
+          },
+          "weight": 4
+        },
+        {
+          "data": {
+            "Name": "wellspring:siftells"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "wellspring:clearsculk"
+          },
+          "weight": 1
+        }
+      ]
+    },
+    "floor": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "wellspring:siftsculk"
+          },
+          "weight": 4
+        },
+        {
+          "data": {
+            "Name": "wellspring:czerwonysculk"
+          },
+          "weight": 2
+        }
+      ]
+    },
+    "decoration": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "wellspring:czerwonysculk"
+      }
+    },
+    "ground": "wellspring:sift_ground",
+    "radius": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 3,
+      "max_inclusive": 6
+    },
+    "depth": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 2,
+      "max_inclusive": 3
+    },
+    "island_chance": 0,
+    "decoration_chance": 0,
+    "max_floor_scan": 8,
+    "max_step": 1,
+    "min_y": 62,
+    "max_y": 320,
+    "seal_edges": true
+  }
+}

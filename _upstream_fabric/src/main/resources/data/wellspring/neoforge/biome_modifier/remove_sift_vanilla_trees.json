@@ -1,0 +1,19 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": [
+    "wellspring:biomtorch",
+    "wellspring:pitcher",
+    "wellspring:roseatebarrens"
+  ],
+  "features": [
+    "minecraft:trees_plains",
+    "minecraft:trees_birch",
+    "minecraft:trees_taiga",
+    "minecraft:trees_savanna",
+    "minecraft:trees_swamp",
+    "minecraft:trees_jungle"
+  ],
+  "steps": [
+    "vegetal_decoration"
+  ]
+}

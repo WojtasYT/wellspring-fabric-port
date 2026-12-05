@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "wellspring:roseatebarrens",
+  "features": "wellspring:sift_ichor_spring_roseatebarrens",
+  "step": "fluid_springs"
+}

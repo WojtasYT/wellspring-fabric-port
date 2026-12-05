@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "down": "wellspring:block/pink_biomedefault_block",
+    "up": "wellspring:block/pink_biomedefault_block",
+    "north": "wellspring:block/pink_biomedefault_block",
+    "east": "wellspring:block/pink_biomedefault_block",
+    "south": "wellspring:block/pink_biomedefault_block",
+    "west": "wellspring:block/pink_biomedefault_block",
+    "particle": "wellspring:block/pink_biomedefault_block"
+  }
+}

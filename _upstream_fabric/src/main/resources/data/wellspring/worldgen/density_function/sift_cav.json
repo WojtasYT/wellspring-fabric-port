@@ -1,0 +1,1 @@
+{"left":{"left":"wellspring:sift_mass","right":-0.22,"type":"minecraft:add"},"right":{"left":{"y_scale":0,"noise":"wellspring:sift_hollow","xz_scale":0.65,"type":"minecraft:noise"},"right":-0.3,"type":"minecraft:add"},"type":"minecraft:min"}

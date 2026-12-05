@@ -1,0 +1,67 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:max",
+    "argument1": {
+      "type": "minecraft:mul",
+      "argument1": 0.2,
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": "wellspring:sift_floor",
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": -1,
+          "argument2": "minecraft:y"
+        }
+      }
+    },
+    "argument2": {
+      "type": "minecraft:min",
+      "argument1": {
+        "type": "minecraft:mul",
+        "argument1": 0.22,
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": "wellspring:sift_top",
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": -1,
+            "argument2": "minecraft:y"
+          }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": 25,
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": {
+            "type": "minecraft:add",
+            "argument1": "wellspring:sift_mass",
+            "argument2": 0.24
+          },
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": 0.11,
+            "argument2": {
+              "type": "minecraft:noise",
+              "noise": "wellspring:sift_fin",
+              "xz_scale": 2.5,
+              "y_scale": 0.35
+            }
+          }
+        }
+      }
+    }
+  },
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": 0.23,
+    "argument2": {
+      "type": "minecraft:noise",
+      "noise": "wellspring:sift_detail",
+      "xz_scale": 1,
+      "y_scale": 0.8
+    }
+  }
+}

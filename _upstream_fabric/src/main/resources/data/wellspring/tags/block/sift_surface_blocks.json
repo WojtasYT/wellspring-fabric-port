@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "wellspring:czerwonysculk",
+    "wellspring:clearsculk",
+    "wellspring:siftsculk",
+    "wellspring:zdrowysculk"
+  ]
+}

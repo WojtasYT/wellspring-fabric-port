@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wellspring:block/drzewo_siftowe_wall_hanging_sign",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "wellspring:block/drzewo_siftowe_wall_hanging_sign",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "wellspring:block/drzewo_siftowe_wall_hanging_sign"
+    },
+    "facing=west": {
+      "model": "wellspring:block/drzewo_siftowe_wall_hanging_sign",
+      "y": 90
+    }
+  }
+}

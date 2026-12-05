@@ -1,0 +1,31 @@
+{
+  "_fv": 92,
+  "_type": "recipe",
+  "definition": {
+    "recipeType": "Crafting",
+    "recipeRetstackSize": 1,
+    "group": "wooden_pressure_plate",
+    "unlockingItems": [
+      "CUSTOM:DrzewoSiftowePlanks"
+    ],
+    "cookingBookCategory": "MISC",
+    "xpReward": 0.0,
+    "cookingTime": 200,
+    "craftingBookCategory": "REDSTONE",
+    "recipeShapeless": false,
+    "recipeSlots": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "CUSTOM:DrzewoSiftowePlanks",
+      "CUSTOM:DrzewoSiftowePlanks",
+      ""
+    ],
+    "recipeReturnStack": "CUSTOM:DrzewoSiftowePressurePlate",
+    "name": "drzewo_siftowe_pressure_plate_recipe",
+    "namespace": "mod"
+  }
+}

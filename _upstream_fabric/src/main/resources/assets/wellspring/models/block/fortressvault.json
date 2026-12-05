@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "down": "wellspring:block/fortress_vault_bottom",
+    "up": "wellspring:block/fortress_vault_top",
+    "north": "wellspring:block/fortress_vault_front",
+    "east": "wellspring:block/fortress_vault_side",
+    "south": "wellspring:block/fortress_vault_side",
+    "west": "wellspring:block/fortress_vault_side",
+    "particle": "wellspring:block/fortress_vault_bottom"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wellspring:block/fortressvault"
+    },
+    "facing=east": {
+      "model": "wellspring:block/fortressvault",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wellspring:block/fortressvault",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wellspring:block/fortressvault",
+      "y": 270
+    }
+  }
+}

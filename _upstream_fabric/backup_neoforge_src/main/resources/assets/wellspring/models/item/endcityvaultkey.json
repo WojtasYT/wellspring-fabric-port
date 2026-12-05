@@ -1,0 +1,6 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "wellspring:item/trial_key-endcity"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "wooden_stairs",
+  "category": "building",
+  "pattern": [
+    "a  ",
+    "aa ",
+    "aaa"
+  ],
+  "key": {
+    "a": "wellspring:drzewo_siftowe_planks"
+  },
+  "result": {
+    "id": "wellspring:drzewo_siftowe_stairs",
+    "count": 4
+  }
+}
