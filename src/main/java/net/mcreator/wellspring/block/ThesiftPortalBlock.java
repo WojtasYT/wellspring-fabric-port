@@ -49,12 +49,12 @@ public class ThesiftPortalBlock extends NetherPortalBlock implements EntityBlock
 	public static void portalSpawn(Level world, BlockPos pos) {
 		Optional<ThesiftPortalShape> optional = ThesiftPortalShape.findEmptyPortalShape(world, pos, Direction.Axis.X);
 		if (optional.isPresent()) {
-			optional.createPortalBlocks(world);
+			optional.get().createPortalBlocks(world);
 		}
 	}
 
 	public ThesiftPortalBlock(BlockBehaviour.Properties properties) {
-		super(properties.noCollision().randomTicks().pushReaction(PushReaction.BLOCK).strength(-1.0F).sound(SoundType.GLASS).lightLevel(state -> 12).noLootTable());
+		super(properties.noCollision().randomTicks().pushReaction(PushReaction.IMMOVEABLE).strength(-1.0F).sound(SoundType.GLASS).lightLevel(state -> 12).noLootTable());
 	}
 
 	@Override

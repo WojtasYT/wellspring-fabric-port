@@ -74,7 +74,7 @@ public class ThesiftTeleporter {
 
 	public Optional<BlockUtil.FoundRectangle> createPortal(BlockPos origin, Direction.Axis portalAxis) {
 		WorldBorder worldBorder = this.level.getWorldBorder();
-		Optional<StructureTemplate> templateOpt = this.level.getServer().getStructureManager().get(PORTAL_STRUCTURE_ID);
+		Optional<StructureTemplate> templateOpt = this.level.getServer().structureTemplateManager.get(PORTAL_STRUCTURE_ID);
 		if (templateOpt.isEmpty()) {
 			return createFallbackPortal(origin, portalAxis, worldBorder);
 		}
