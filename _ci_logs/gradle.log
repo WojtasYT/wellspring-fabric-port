@@ -20,32 +20,23 @@ Fabric Loom: 1.18.4
 
 > Task :compileJava
 /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/init/WellspringModEntities.java:33: error: cannot find symbol
-				EntityType.Builder.<BluubEntity>of(BluubEntity::new, MobCategory.MONSTER).setShouldReceiveVelocityUpdates(true).clientTrackingRange(64).updateInterval(3).sized(0.6f, 1.8f));
+				EntityType.Builder.<BluubEntity>of(BluubEntity::new, MobCategory.MONSTER).trackDeltas(true).clientTrackingRange(64).updateInterval(3).sized(0.6f, 1.8f));
 				                                                                         ^
-  symbol:   method setShouldReceiveVelocityUpdates(boolean)
+  symbol:   method trackDeltas(boolean)
   location: class Builder<BluubEntity>
 /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/init/WellspringModEntities.java:35: error: cannot find symbol
-				EntityType.Builder.<SeedlingEntity>of(SeedlingEntity::new, MobCategory.MONSTER).setShouldReceiveVelocityUpdates(true).clientTrackingRange(64).updateInterval(3).notInPeaceful().sized(0.6f, 1.8f));
+				EntityType.Builder.<SeedlingEntity>of(SeedlingEntity::new, MobCategory.MONSTER).trackDeltas(true).clientTrackingRange(64).updateInterval(3).notInPeaceful().sized(0.6f, 1.8f));
 				                                                                               ^
-  symbol:   method setShouldReceiveVelocityUpdates(boolean)
+  symbol:   method trackDeltas(boolean)
   location: class Builder<SeedlingEntity>
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/entity/BluubEntity.java:207: error: cannot find symbol
-		this.updateSwingTime();
-		    ^
-  symbol: method updateSwingTime()
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/worldgen/WellspringModFeatures.java:22: error: cannot find symbol
-		Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(WellspringMod.MODID, "ichor_pool"), IchorPoolFeature.CODEC);
-		                                   ^
-  symbol:   variable FEATURE
-  location: class BuiltInRegistries
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-4 errors
+2 errors
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle-1796491228407.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle-1796491433616.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/wellspring-fabric-port/wellspring-fabric-port/build/reports/problems/problems-report.html
 
@@ -54,30 +45,21 @@ FAILURE: Build failed with an exception.
 * What went wrong:
 Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
 > Compilation failed; see the compiler output below.
-  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/entity/BluubEntity.java:207: error: cannot find symbol
-  		this.updateSwingTime();
-  		    ^
-    symbol: method updateSwingTime()
   Note: Recompile with -Xlint:deprecation for details.
-  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/worldgen/WellspringModFeatures.java:22: error: cannot find symbol
-  		Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(WellspringMod.MODID, "ichor_pool"), IchorPoolFeature.CODEC);
-  		                                   ^
-    symbol:   variable FEATURE
-    location: class BuiltInRegistries
   Note: Recompile with -Xlint:unchecked for details.
   Note: Some input files use or override a deprecated API.
   Note: Some input files use unchecked or unsafe operations.
   /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/init/WellspringModEntities.java:33: error: cannot find symbol
-  				EntityType.Builder.<BluubEntity>of(BluubEntity::new, MobCategory.MONSTER).setShouldReceiveVelocityUpdates(true).clientTrackingRange(64).updateInterval(3).sized(0.6f, 1.8f));
+  				EntityType.Builder.<BluubEntity>of(BluubEntity::new, MobCategory.MONSTER).trackDeltas(true).clientTrackingRange(64).updateInterval(3).sized(0.6f, 1.8f));
   				                                                                         ^
-    symbol:   method setShouldReceiveVelocityUpdates(boolean)
+    symbol:   method trackDeltas(boolean)
     location: class Builder<BluubEntity>
   /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/init/WellspringModEntities.java:35: error: cannot find symbol
-  				EntityType.Builder.<SeedlingEntity>of(SeedlingEntity::new, MobCategory.MONSTER).setShouldReceiveVelocityUpdates(true).clientTrackingRange(64).updateInterval(3).notInPeaceful().sized(0.6f, 1.8f));
+  				EntityType.Builder.<SeedlingEntity>of(SeedlingEntity::new, MobCategory.MONSTER).trackDeltas(true).clientTrackingRange(64).updateInterval(3).notInPeaceful().sized(0.6f, 1.8f));
   				                                                                               ^
-    symbol:   method setShouldReceiveVelocityUpdates(boolean)
+    symbol:   method trackDeltas(boolean)
     location: class Builder<SeedlingEntity>
-  4 errors
+  2 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
@@ -120,29 +102,20 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
 /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/init/WellspringModEntities.java:33: error: cannot find symbol
-				EntityType.Builder.<BluubEntity>of(BluubEntity::new, MobCategory.MONSTER).setShouldReceiveVelocityUpdates(true).clientTrackingRange(64).updateInterval(3).sized(0.6f, 1.8f));
+				EntityType.Builder.<BluubEntity>of(BluubEntity::new, MobCategory.MONSTER).trackDeltas(true).clientTrackingRange(64).updateInterval(3).sized(0.6f, 1.8f));
 				                                                                         ^
-  symbol:   method setShouldReceiveVelocityUpdates(boolean)
+  symbol:   method trackDeltas(boolean)
   location: class Builder<BluubEntity>
 /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/init/WellspringModEntities.java:35: error: cannot find symbol
-				EntityType.Builder.<SeedlingEntity>of(SeedlingEntity::new, MobCategory.MONSTER).setShouldReceiveVelocityUpdates(true).clientTrackingRange(64).updateInterval(3).notInPeaceful().sized(0.6f, 1.8f));
+				EntityType.Builder.<SeedlingEntity>of(SeedlingEntity::new, MobCategory.MONSTER).trackDeltas(true).clientTrackingRange(64).updateInterval(3).notInPeaceful().sized(0.6f, 1.8f));
 				                                                                               ^
-  symbol:   method setShouldReceiveVelocityUpdates(boolean)
+  symbol:   method trackDeltas(boolean)
   location: class Builder<SeedlingEntity>
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/entity/BluubEntity.java:207: error: cannot find symbol
-		this.updateSwingTime();
-		    ^
-  symbol: method updateSwingTime()
-/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/worldgen/WellspringModFeatures.java:22: error: cannot find symbol
-		Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(WellspringMod.MODID, "ichor_pool"), IchorPoolFeature.CODEC);
-		                                   ^
-  symbol:   variable FEATURE
-  location: class BuiltInRegistries
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-4 errors
+2 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:88)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:49)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
