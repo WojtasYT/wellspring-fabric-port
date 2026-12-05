@@ -36,7 +36,7 @@ import net.mcreator.wellspring.world.teleporter.ThesiftTeleporter;
 import net.mcreator.wellspring.world.teleporter.ThesiftPortalShape;
 import net.mcreator.wellspring.portal.ThesiftPortalBlockEntity;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -106,7 +106,7 @@ public class ThesiftPortalBlock extends NetherPortalBlock implements EntityBlock
 		BlockUtil.FoundRectangle exitPortal;
 		TeleportTransition.PostTeleportTransition post;
 		if (exitPortalPos.isPresent()) {
-			BlockPos pos = exitPortalPos;
+			BlockPos pos = exitPortalPos.get();
 			BlockState portalState = newLevel.getBlockState(pos);
 			exitPortal = BlockUtil.getLargestRectangleAround(pos, portalState.getValue(BlockStateProperties.HORIZONTAL_AXIS), 24, Direction.Axis.Y, 24, blockPos -> newLevel.getBlockState(blockPos) == portalState);
 			post = TeleportTransition.PLAY_PORTAL_SOUND.then(e -> e.placePortalTicket(pos));
@@ -117,7 +117,7 @@ public class ThesiftPortalBlock extends NetherPortalBlock implements EntityBlock
 				LOGGER.error("Unable to create a portal, likely target out of worldborder");
 				return null;
 			}
-			exitPortal = createdExit;
+			exitPortal = createdExit.get();
 			post = TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET);
 		}
 		return getDimensionTransitionFromExit(entity, portalEntryPos, exitPortal, newLevel, post);

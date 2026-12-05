@@ -21,7 +21,7 @@ import net.minecraft.core.BlockPos;
 
 import net.mcreator.wellspring.init.WellspringModBlocks;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Predicate;
 import java.util.Optional;

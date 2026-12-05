@@ -74,7 +74,7 @@ public class ThesiftTeleporter {
 
 	public Optional<BlockUtil.FoundRectangle> createPortal(BlockPos origin, Direction.Axis portalAxis) {
 		WorldBorder worldBorder = this.level.getWorldBorder();
-		Optional<StructureTemplate> templateOpt = this.level.getStructureManager().get(PORTAL_STRUCTURE_ID);
+		Optional<StructureTemplate> templateOpt = this.level.getServer().getStructureManager().get(PORTAL_STRUCTURE_ID);
 		if (templateOpt.isEmpty()) {
 			return createFallbackPortal(origin, portalAxis, worldBorder);
 		}
@@ -226,7 +226,7 @@ public class ThesiftTeleporter {
 					boolean sky = true;
 					for (int y = h + 2; y <= Math.min(this.level.getMaxY() - 1, h + STRUCT_Y + 8); y++) {
 						BlockState above = this.level.getBlockState(new BlockPos(px, y, pz));
-						if (!above.isAir() && above.blocksMotion()) {
+						if (!above.isAir() && above.isSolid()) {
 							overhangs++;
 							sky = false;
 							break;

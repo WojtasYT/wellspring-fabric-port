@@ -69,6 +69,9 @@ jobs:
       - name: Prepare summary
         if: always()
         run: |
+          if [ "${{ steps.smoke.outcome }}" != "success" ] && [ "${{ steps.smoke.outcome }}" != "failure" ]; then
+            rm -f _ci_logs/smoke-summary.txt _ci_logs/server.log _ci_logs/server-gradle.log
+          fi
           mkdir -p _ci_logs
           {
             echo "# CI Result"
