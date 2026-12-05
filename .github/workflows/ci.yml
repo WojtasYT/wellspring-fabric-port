@@ -51,9 +51,12 @@ jobs:
         id: gradle
         continue-on-error: true
         run: |
+          set +e
           mkdir -p _ci_logs
           ./gradlew ${{ inputs.gradle_tasks || 'build' }} --stacktrace --no-daemon --console=plain > _ci_logs/gradle.log 2>&1
-          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+          CODE=$?
+          echo "exit_code=$CODE" >> "$GITHUB_OUTPUT"
+          exit 0
 
       - name: Prepare summary
         if: always()
