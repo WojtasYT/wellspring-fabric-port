@@ -1,0 +1,61 @@
+name: Import upstream Fabric snapshot
+on:
+  workflow_dispatch:
+    inputs:
+      dropbox_url:
+        description: 'Temporary Dropbox download URL'
+        required: true
+        default: 'https://uc18b2c50a578f2a91808c5d2624.dl.dropboxusercontent.com/cd/0/get/DNOAzfX-cIO1vTzbbtaq7q6pJQr0FoHxamhNMzkd6vGDoZcPmzaoGgyydfnzkQ3CO4SgOycTVlAa7Fge7W6jbYunt1btDQ7Km-Kq1c9kEEVsLIJm5qlf4EfvbUlU3oZjAvwaAMYStPEhVjZmKQhLg00jqdWJL4mTrpzCG8QzoVvz0A/file?c_luid=b7cddd7b'
+        type: string
+  push:
+    branches:
+      - arena/d74f58ab-wellspring-fabric-port
+    paths:
+      - .github/workflows/bridge.yml
+
+permissions:
+  contents: write
+
+jobs:
+  import-zip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: arena/d74f58ab-wellspring-fabric-port
+          token: ${{ github.token }}
+
+      - name: Download and extract Fabric zip
+        env:
+          DB_URL: ${{ inputs.dropbox_url || 'https://uc18b2c50a578f2a91808c5d2624.dl.dropboxusercontent.com/cd/0/get/DNOAzfX-cIO1vTzbbtaq7q6pJQr0FoHxamhNMzkd6vGDoZcPmzaoGgyydfnzkQ3CO4SgOycTVlAa7Fge7W6jbYunt1btDQ7Km-Kq1c9kEEVsLIJm5qlf4EfvbUlU3oZjAvwaAMYStPEhVjZmKQhLg00jqdWJL4mTrpzCG8QzoVvz0A/file?c_luid=b7cddd7b' }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DB_URL" ]; then
+            echo "No URL provided"
+            exit 1
+          fi
+          curl -fL --retry 3 "$DB_URL" -o /tmp/fabric.zip
+          mkdir -p /tmp/extracted
+          unzip -q /tmp/fabric.zip -d /tmp/extracted
+          echo "=== TOP LEVEL ==="
+          ls -la /tmp/extracted
+          find /tmp/extracted -maxdepth 3 -name "build.gradle" -o -maxdepth 3 -name "settings.gradle" -o -maxdepth 3 -name "gradle.properties" -o -maxdepth 3 -name "fabric.mod.json"
+          # Locate project root containing src/ and build.gradle
+          PROJ_DIR=$(dirname "$(find /tmp/extracted -maxdepth 4 -name build.gradle | head -n 1)")
+          echo "PROJ_DIR=$PROJ_DIR"
+          rm -rf _upstream_fabric
+          mkdir -p _upstream_fabric
+          rsync -a --exclude='.git' --exclude='.gradle' --exclude='build' --exclude='run' --exclude='.idea' --exclude='*.iml' --exclude='.vscode' "$PROJ_DIR/" _upstream_fabric/
+          du -sh _upstream_fabric
+          find _upstream_fabric -maxdepth 2 | head -n 40
+
+      - name: Commit extracted snapshot
+        run: |
+          git config user.name "arena-bridge"
+          git config user.email "arena-bridge@users.noreply.github.com"
+          git add _upstream_fabric
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: temporary import of upstream Fabric snapshot for audit [skip ci]"
+            git push origin arena/d74f58ab-wellspring-fabric-port
+          fi
