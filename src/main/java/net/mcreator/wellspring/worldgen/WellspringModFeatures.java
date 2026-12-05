@@ -19,7 +19,7 @@ public final class WellspringModFeatures {
 	}
 
 	public static void load() {
-		Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(WellspringMod.MODID, "ichor_pool"), IchorPoolFeature.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, Identifier.fromNamespaceAndPath(WellspringMod.MODID, "ichor_pool"), IchorPoolFeature.CODEC);
 
 		Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, Identifier.fromNamespaceAndPath(WellspringMod.MODID, "biomtorch_trunk_placer"), BiomtorchTrunkPlacer.TRUNK_PLACER_TYPE);
 		Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, Identifier.fromNamespaceAndPath(WellspringMod.MODID, "roseate_trunk_placer"), RoseateTrunkPlacer.TRUNK_PLACER_TYPE);
