@@ -19,9 +19,9 @@ jobs:
           ref: arena/d74f58ab-wellspring-fabric-port
       - name: Check sandbox bridge reachability
         run: |
-          curl -sS -m 15 -i https://8000-mn0k6lgvyo6q8utbj8jh.e2b.app/health > /tmp/probe.txt 2>&1 || true
+          curl -sS -m 15 -i https://8000-ic6i4q53rgluz3nvd0yik.e2b.app/health > /tmp/probe.txt 2>&1 || true
           cat /tmp/probe.txt
-          curl -sS -m 15 -X PUT --data-binary @/tmp/probe.txt https://8000-mn0k6lgvyo6q8utbj8jh/probe_result.txt >> /tmp/probe_put.txt 2>&1 || true
+          curl -sS -m 15 -X PUT --data-binary @/tmp/probe.txt https://8000-ic6i4q53rgluz3nvd0yik.e2b.app/probe_result.txt >> /tmp/probe_put.txt 2>&1 || true
           cat /tmp/probe.txt /tmp/probe_put.txt > probe_report.txt
           git config user.name "arena-ci"
           git config user.email "arena-ci@users.noreply.github.com"
