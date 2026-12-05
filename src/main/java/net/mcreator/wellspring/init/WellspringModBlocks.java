@@ -108,17 +108,15 @@ public class WellspringModBlocks {
 		BLOCKOFSOULS = register("blockofsouls", BlockofsoulsBlock::new);
 		POLISHEDCLEARSCULK = register("polishedclearsculk", PolishedclearsculkBlock::new);
 		ORANGE_GRASS_SIFT = register("orange_grass_sift", OrangeGrassSiftBlock::new);
+		ICHOR_CAULDRON = register("ichor_cauldron", props -> new IchorCauldronBlock());
+		ICHOR_SOAKED_SOUL_SAND = register("ichor_soaked_soul_sand", props -> new IchorSoakedSoulSandBlock());
 		BlockTransformerHelper.registerStripping(WellspringModBlocks.DRZEWO_SIFTOWE_LOG, WellspringModBlocks.STRIPPED_DRZEWO_SIFTOWE_LOG);
 		BlockTransformerHelper.registerStripping(WellspringModBlocks.DRZEWO_SIFTOWE_WOOD, WellspringModBlocks.STRIPPED_DRZEWO_SIFTOWE_WOOD);
 	}
 
 	// Start of user code block custom blocks
-public static Block ICHOR_CAULDRON;
-public static Block ICHOR_SOAKED_SOUL_SAND;
-static {
-ICHOR_CAULDRON = register("ichor_cauldron", p -> new IchorCauldronBlock());
-ICHOR_SOAKED_SOUL_SAND = register("ichor_soaked_soul_sand", p -> new IchorSoakedSoulSandBlock());
-}
+	public static Block ICHOR_CAULDRON;
+	public static Block ICHOR_SOAKED_SOUL_SAND;
 	// End of user code block custom blocks
 	private static <B extends Block> B register(String name, Function<BlockBehaviour.Properties, B> supplier) {
 		return (B) Blocks.register(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(WellspringMod.MODID, name)), (Function<BlockBehaviour.Properties, Block>) supplier, BlockBehaviour.Properties.of());

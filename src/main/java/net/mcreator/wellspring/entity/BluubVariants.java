@@ -1,21 +1,44 @@
 package net.mcreator.wellspring.entity;
 
-import net.mcreator.wellspring.WellspringMod;
-import net.minecraft.resources.Identifier;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 
+import net.minecraft.core.BlockPos;
+
+import net.mcreator.wellspring.fluid.IchorFluid;
+
+/**
+ * Wariant ichorowy Bluuba: ten sam byt (BluubEntity), inna tekstura i model.
+ * Wariant wybierany JEDNORAZOWO przy pojawieniu sie bluba (nie przy wczytaniu z dysku), gdy w poblizu jest ichor.
+ */
 public final class BluubVariants {
-	public static final int DEFAULT = 0;
-	public static final int ICHOR = 1;
-
-	public static final Identifier MODEL = Identifier.fromNamespaceAndPath(WellspringMod.MODID, "geo/entity/bluub.geo.json");
-	public static final Identifier ANIMATION = Identifier.fromNamespaceAndPath(WellspringMod.MODID, "animations/entity/bluub.animation.json");
-	public static final Identifier TEXTURE_DEFAULT = Identifier.fromNamespaceAndPath(WellspringMod.MODID, "textures/entity/bluub.png");
-	public static final Identifier TEXTURE_ICHOR = Identifier.fromNamespaceAndPath(WellspringMod.MODID, "textures/entity/ichor_bluub.png");
+	public static final String DEFAULT_TEXTURE = "teksturabluba-autorska-nowsza";
+	public static final String ICHOR_TEXTURE = "teksturabluba-ichor";
+	private static final int RADIUS_H = 12;
+	private static final int RADIUS_V = 6;
 
 	private BluubVariants() {
 	}
 
-	public static Identifier textureFor(int variant) {
-		return variant == ICHOR ? TEXTURE_ICHOR : TEXTURE_DEFAULT;
+	public static void init() {
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (!(entity instanceof BluubEntity bluub) || bluub.loadedFromDisk) {
+				return;
+			}
+			if (!DEFAULT_TEXTURE.equals(bluub.getTexture())) {
+				return;
+			}
+			BlockPos c = bluub.blockPosition();
+			for (int dx = -RADIUS_H; dx <= RADIUS_H; dx++) {
+				for (int dz = -RADIUS_H; dz <= RADIUS_H; dz++) {
+					for (int dy = -RADIUS_V; dy <= RADIUS_V; dy++) {
+						BlockPos p = c.offset(dx, dy, dz);
+						if (level.hasChunkAt(p) && level.getFluidState(p).getType() instanceof IchorFluid) {
+							bluub.setTexture(ICHOR_TEXTURE);
+							return;
+						}
+					}
+				}
+			}
+		});
 	}
 }

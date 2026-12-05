@@ -1,7 +1,5 @@
 package net.mcreator.wellspring.fluid;
 
-import org.apache.logging.log4j.core.util.Source;
-
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FlowingFluid;
@@ -167,6 +165,6 @@ public abstract class IchorFluid extends FlowingFluid {
 	@Environment(EnvType.CLIENT)
 	public static void clientLoad() {
 		FluidRenderingRegistry.register(WellspringModFluids.ICHOR, WellspringModFluids.FLOWING_ICHOR, new FluidModel.Unbaked(new Material(Identifier.parse("wellspring:block/testowy_ichor")),
-				new Material(Identifier.parse("wellspring:block/ichor_test_floating")), new Material(Identifier.parse("wellspring:textures/renderereichor.png")), null));
+				new Material(Identifier.parse("wellspring:block/ichor_test_floating")), null, null));
 	}
 }

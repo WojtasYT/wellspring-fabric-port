@@ -1,4 +1,4 @@
-﻿{
+{
     "radius":  {
                    "min_inclusive":  2,
                    "type":  "minecraft:uniform",

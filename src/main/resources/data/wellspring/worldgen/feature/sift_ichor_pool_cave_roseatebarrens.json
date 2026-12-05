@@ -1,27 +1,62 @@
-﻿{
-    "type":  "minecraft:lake",
-    "barrier":  {
-                    "id":  "wellspring:pinksiftdefaultblock"
-                },
-    "fluid":  {
-                  "id":  "wellspring:ichor"
-              },
-    "can_replace_with_barrier":  {
-                                     "type":  "minecraft:matching_blocks",
-                                     "blocks":  [
-
-                                                ]
-                                 },
-    "can_replace_with_air_or_fluid":  {
-                                          "type":  "minecraft:matching_blocks",
-                                          "blocks":  [
-
-                                                     ]
-                                      },
-    "can_place_feature":  {
-                              "type":  "minecraft:matching_blocks",
-                              "blocks":  [
-
-                                         ]
-                          }
+{
+  "type": "wellspring:ichor_pool",
+  "fluid": {
+    "id": "wellspring:ichor",
+    "level": "0"
+  },
+  "rim": {
+    "type": "minecraft:weighted_state_provider",
+    "entries": [
+      {
+        "data": {
+          "id": "wellspring:pinksiftdefaultblock"
+        },
+        "weight": 5
+      },
+      {
+        "data": {
+          "id": "wellspring:clearsculk"
+        },
+        "weight": 2
+      }
+    ]
+  },
+  "floor": {
+    "type": "minecraft:weighted_state_provider",
+    "entries": [
+      {
+        "data": {
+          "id": "wellspring:pinksiftdefaultblock"
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "wellspring:siftsculk"
+        },
+        "weight": 2
+      }
+    ]
+  },
+  "decoration": {
+    "id": "wellspring:pinksiftgrassblock"
+  },
+  "ground": "wellspring:sift_ground",
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 4,
+    "max_inclusive": 8
+  },
+  "depth": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 2,
+    "max_inclusive": 4
+  },
+  "island_chance": 0,
+  "decoration_chance": 0,
+  "max_floor_scan": 24,
+  "max_step": 2,
+  "min_y": 0,
+  "max_y": 70,
+  "seal_edges": true
 }

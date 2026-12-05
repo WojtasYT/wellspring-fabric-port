@@ -49,7 +49,8 @@ public class WellspringMod implements ModInitializer {
 		
 		net.mcreator.wellspring.portal.ThesiftPortalBlockEntities.load();
 		net.mcreator.wellspring.souls.WellspringParticles.load();
-		// Features registered via data/worldgen JSON
+		net.mcreator.wellspring.worldgen.WellspringModFeatures.load();
+		WellspringModBiomeModifiers.load();
 		net.mcreator.wellspring.puzzle.AncientCityPortalPuzzle.init();
 		net.mcreator.wellspring.souls.SoulsEvents.init();
 		net.mcreator.wellspring.vault.VaultInteractions.init();

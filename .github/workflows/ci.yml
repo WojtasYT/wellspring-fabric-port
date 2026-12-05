@@ -58,6 +58,14 @@ jobs:
           echo "exit_code=$CODE" >> "$GITHUB_OUTPUT"
           exit 0
 
+      - name: Run dedicated server smoke test
+        if: steps.gradle.outputs.exit_code == '0'
+        id: smoke
+        continue-on-error: true
+        run: |
+          chmod +x scripts/ci-server-smoke.sh
+          ./scripts/ci-server-smoke.sh > _ci_logs/smoke-summary.txt 2>&1
+
       - name: Prepare summary
         if: always()
         run: |
@@ -65,12 +73,21 @@ jobs:
           {
             echo "# CI Result"
             echo "- Tasks: \`${{ inputs.gradle_tasks || 'build' }}\`"
-            echo "- Exit code: ${{ steps.gradle.outputs.exit_code }}"
+            echo "- Gradle exit code: ${{ steps.gradle.outputs.exit_code }}"
+            echo "- Server smoke exit code: ${{ steps.smoke.outcome }}"
             echo "- Commit: ${{ github.sha }}"
             echo ""
+            echo "## Gradle"
             echo '```'
             grep -E "^(e:|w:|> Task|FAILURE|BUILD|\* What went wrong|\* Where|[0-9]+ error|.*error:|.*warning:|Caused by:)" _ci_logs/gradle.log | head -n 300 || true
             echo '```'
+            if [ -f _ci_logs/smoke-summary.txt ]; then
+              echo ""
+              echo "## Server smoke test"
+              echo '```'
+              head -n 160 _ci_logs/smoke-summary.txt
+              echo '```'
+            fi
           } > _ci_logs/SUMMARY.md
 
       - name: Commit logs back to branch
@@ -78,12 +95,13 @@ jobs:
         run: |
           git config user.name "arena-ci"
           git config user.email "arena-ci@users.noreply.github.com"
-          git add -f _ci_logs/gradle.log _ci_logs/SUMMARY.md
+          git add -f _ci_logs/
           if ! git diff --cached --quiet; then
             git commit -m "ci: build logs for ${GITHUB_SHA::7} [skip ci]"
             git push origin arena/d74f58ab-wellspring-fabric-port
           fi
 
-      - name: Check Gradle result
-        if: steps.gradle.outputs.exit_code != '0'
-        run: exit 1
+      - name: Check results
+        run: |
+          if [ "${{ steps.gradle.outputs.exit_code }}" != "0" ]; then exit 1; fi
+          if [ "${{ steps.smoke.outcome }}" == "failure" ]; then exit 1; fi
