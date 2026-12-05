@@ -58,6 +58,8 @@ public class WellspringModItems {
 	public static Item BASTION_VAULT;
 	public static Item BASTIONVAULTKEY;
 	public static Item ROSEATEGRASS;
+	public static Item BLUUB_SPAWN_EGG;
+	public static Item SEEDLING_SPAWN_EGG;
 	public static Item ANCIENT_VAULT;
 	public static Item ANCIENTVAULTKEY;
 	public static Item JUNGLE_VAULT;
@@ -109,6 +111,8 @@ public class WellspringModItems {
 		BASTION_VAULT = block(WellspringModBlocks.BASTION_VAULT, "bastion_vault");
 		BASTIONVAULTKEY = register("bastionvaultkey", BastionvaultkeyItem::new);
 		ROSEATEGRASS = block(WellspringModBlocks.ROSEATEGRASS, "roseategrass");
+		BLUUB_SPAWN_EGG = register("bluub_spawn_egg", properties -> new SpawnEggItem(properties.spawnEgg(WellspringModEntities.BLUUB)));
+		SEEDLING_SPAWN_EGG = register("seedling_spawn_egg", properties -> new SpawnEggItem(properties.spawnEgg(WellspringModEntities.SEEDLING)));
 		ANCIENT_VAULT = block(WellspringModBlocks.ANCIENT_VAULT, "ancient_vault");
 		ANCIENTVAULTKEY = register("ancientvaultkey", AncientvaultkeyItem::new);
 		JUNGLE_VAULT = block(WellspringModBlocks.JUNGLE_VAULT, "jungle_vault");

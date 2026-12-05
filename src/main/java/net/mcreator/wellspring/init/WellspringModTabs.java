@@ -42,6 +42,8 @@ public class WellspringModTabs {
 					tabData.accept(WellspringModBlocks.BASTION_VAULT.asItem());
 					tabData.accept(WellspringModItems.BASTIONVAULTKEY);
 					tabData.accept(WellspringModBlocks.ROSEATEGRASS.asItem());
+					tabData.accept(WellspringModItems.BLUUB_SPAWN_EGG);
+					tabData.accept(WellspringModItems.SEEDLING_SPAWN_EGG);
 					tabData.accept(WellspringModBlocks.ANCIENT_VAULT.asItem());
 					tabData.accept(WellspringModItems.ANCIENTVAULTKEY);
 					tabData.accept(WellspringModBlocks.JUNGLE_VAULT.asItem());

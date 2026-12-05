@@ -211,8 +211,10 @@ SoundSource.BLOCKS, 1.0F, 0.8F);
 return InteractionResult.SUCCESS;
 }
 
-if (!level.isClientSide() && (held.is(Blocks.SOUL_SAND.asItem()) || held.is(Blocks.POINTED_DRIPSTONE.asItem()) || held.is(Blocks.DRIPSTONE_BLOCK.asItem()))) {
-tryStartAround(level, pos.relative(hitResult.getDirection()));
+if (!level.isClientSide() && (held.is(Blocks.SOUL_SAND.asItem()) || held.is(Blocks.POINTED_DRIPSTONE.asItem())
+|| held.is(Blocks.DRIPSTONE_BLOCK.asItem()) || held.is(Blocks.CAULDRON.asItem()))) {
+BlockPos placedPos = pos.relative(hitResult.getDirection());
+net.mcreator.wellspring.WellspringMod.queueServerWork(1, () -> tryStartAround(level, placedPos));
 }
 
 return InteractionResult.PASS;

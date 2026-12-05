@@ -1,64 +1,95 @@
 package net.mcreator.wellspring.vault;
 
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.mcreator.wellspring.init.WellspringModBlocks;
-import net.mcreator.wellspring.init.WellspringModItems;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.core.BlockPos;
+
+import net.mcreator.wellspring.init.WellspringModItems;
+
+import com.mojang.logging.LogUtils;
+import org.slf4j.Logger;
+
+import java.util.function.Supplier;
 import java.util.List;
 
-public final class VaultInteractions {
-	private VaultInteractions() {
+/**
+ * Otwieranie skarbcow (bastion, ancient, jungle, fortress) odpowiednim kluczem - niezalezne od generowanych klas MCreatora
+ * (BastionVaultBlock itd. moga byc regenerowane). Skarbiec endcityvault ma wlasna logike w EndcityvaultBlock i nie jest tu obslugiwany.
+ * Klucz jest zuzywany (poza trybem kreatywnym), nagroda wypada nad skarbcem.
+ * Bloki/klucze sa odnajdywane w rejestrze po slowach kluczowych (VaultIds), wiec nie zalezy to od dokladnych nazw rejestrowych.
+ */
+public class VaultInteractions {
+	private static final Logger LOGGER = LogUtils.getLogger();
+
+	private record Vault(String name, Supplier<Item> reward) {
 	}
 
-	public static void init() {
-		UseBlockCallback.EVENT.register(VaultInteractions::onUseBlock);
-	}
+	// name = rodzaj szukany w rejestrze przez VaultIds (bastion/ancient/jungle/fortress)
+	private static final List<Vault> VAULTS = List.of(
+			new Vault("bastion", () -> WellspringModItems.NOTEBLOCKZOLTY),
+			new Vault("ancient", () -> WellspringModItems.NOTEBLOCKNIEBIESKI),
+			new Vault("jungle", () -> WellspringModItems.NOTEBLOCKZIELONY),
+			new Vault("fortress", () -> WellspringModItems.NOTEBLOCKCZERWONY));
 
-	private static InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-		if (level.isClientSide() || !(level instanceof ServerLevel serverLevel)) {
-			return InteractionResult.PASS;
-		}
-		BlockPos pos = hitResult.getBlockPos();
-		BlockState state = serverLevel.getBlockState(pos);
-		ItemStack held = player.getItemInHand(hand);
-
-		if (state.is(WellspringModBlocks.ENDCITYVAULT) && held.is(WellspringModItems.ENDCITYVAULTKEY)) {
-			if (!player.getAbilities().instabuild) {
-				held.shrink(1);
+	@SubscribeEvent
+	public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+		ItemStack stack = event.getItemStack();
+		if (stack.isEmpty())
+			return;
+		Level level = event.getLevel();
+		BlockPos pos = event.getPos();
+		BlockState state = level.getBlockState(pos);
+		Block block = state.getBlock();
+		Player player = event.getEntity();
+		for (Vault v : VAULTS) {
+			Block vaultBlock = VaultIds.block(v.name());
+			if (vaultBlock == null || vaultBlock != block)
+				continue;
+			Item keyItem = VaultIds.key(v.name());
+			if (keyItem == null) {
+				LOGGER.warn("[Vault] brak klucza w rejestrze dla skarbca {}", v.name());
+				return;
 			}
-			ejectVaultLoot(serverLevel, pos, List.of(
-					new ItemStack(Items.NETHERITE_SCRAP, 2),
-					new ItemStack(Items.SHULKER_SHELL, 2),
-					new ItemStack(Items.ECHO_SHARD, 4),
-					new ItemStack(Items.DIAMOND, 6)
-			));
-			return InteractionResult.SUCCESS;
+			if (keyItem != stack.getItem()) {
+				if (isAnyKey(stack) && !level.isClientSide()) {
+					player.sendSystemMessage(Component.literal("Ten klucz nie pasuje do tego skarbca."));
+					event.setCancellationResult(InteractionResult.FAIL);
+					event.setCanceled(true);
+				}
+				return;
+			}
+			event.setCancellationResult(InteractionResult.SUCCESS);
+			event.setCanceled(true);
+			if (level.isClientSide())
+				return;
+			if (!player.isCreative())
+				stack.shrink(1);
+			Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, new ItemStack(v.reward()));
+			level.playSound(null, pos, SoundEvents.VAULT_OPEN_SHUTTER, SoundSource.BLOCKS, 1.0F, 1.0F);
+			LOGGER.info("[Vault] {} otwarty przez {} na {}", v.name(), player.getName().getString(), pos.toShortString());
+			return;
 		}
-		return InteractionResult.PASS;
 	}
 
-	private static void ejectVaultLoot(ServerLevel level, BlockPos pos, List<ItemStack> lootPool) {
-		level.playSound(null, pos, SoundEvents.VAULT_OPEN_SHUTTER, SoundSource.BLOCKS, 1.0f, 1.0f);
-		level.playSound(null, pos, SoundEvents.VAULT_EJECT_ITEM, SoundSource.BLOCKS, 1.0f, 1.0f);
-		level.sendParticles(ParticleTypes.PORTAL, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 25, 0.3, 0.3, 0.3, 0.1);
-
-		ItemStack reward = lootPool.get(level.getRandom().nextInt(lootPool.size())).copy();
-		ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.15, pos.getZ() + 0.5, reward);
-		entity.setDeltaMovement(0.0, 0.28, 0.0);
-		level.addFreshEntity(entity);
+	private static boolean isAnyKey(ItemStack stack) {
+		for (Vault v : VAULTS) {
+			Item keyItem = VaultIds.key(v.name());
+			if (keyItem != null && keyItem == stack.getItem())
+				return true;
+		}
+		return stack.getItem() == WellspringModItems.ENDCITYVAULTKEY;
 	}
 }
