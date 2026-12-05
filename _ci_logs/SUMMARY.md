@@ -1,26 +1,55 @@
 # CI Result
 - Tasks: `build`
-- Gradle exit code: 0
-- Server smoke exit code: failure
-- Commit: ab17b7b1d76720668b4bfd3df4e70f2d1fa5842f
+- Gradle exit code: 1
+- Server smoke exit code: skipped
+- Commit: 15a13387fca3b37954f5028435c991cb80184bab
 
 ## Gradle
 ```
 > Task :compileJava
-> Task :processResources
-> Task :classes
-> Task :processIncludeJars
-> Task :jar
-> Task :sourcesJar
-> Task :assemble
-> Task :compileTestJava NO-SOURCE
-> Task :processTestResources NO-SOURCE
-> Task :testClasses UP-TO-DATE
-> Task :test NO-SOURCE
-> Task :validateAccessWidener
-> Task :check
-> Task :build
-BUILD SUCCESSFUL in 51s
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:39: error: package javax.annotation does not exist
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/world/teleporter/ThesiftPortalShape.java:24: error: package javax.annotation does not exist
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:61: error: cannot find symbol
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:86: error: cannot find symbol
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:103: error: cannot find symbol
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/world/teleporter/ThesiftPortalShape.java:88: error: cannot find symbol
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:52: error: cannot find symbol
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:57: error: cannot find symbol
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:109: error: incompatible types: Optional<BlockPos> cannot be converted to BlockPos
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:120: error: incompatible types: Optional<FoundRectangle> cannot be converted to FoundRectangle
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/world/teleporter/ThesiftTeleporter.java:77: error: cannot find symbol
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/world/teleporter/ThesiftTeleporter.java:229: error: cannot find symbol
+12 errors
+> Task :compileJava FAILED
+FAILURE: Build failed with an exception.
+* What went wrong:
+  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:109: error: incompatible types: Optional<BlockPos> cannot be converted to BlockPos
+  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:120: error: incompatible types: Optional<FoundRectangle> cannot be converted to FoundRectangle
+  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:61: error: cannot find symbol
+  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:86: error: cannot find symbol
+  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:103: error: cannot find symbol
+  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/world/teleporter/ThesiftPortalShape.java:88: error: cannot find symbol
+  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:57: error: cannot find symbol
+  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:52: error: cannot find symbol
+  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/world/teleporter/ThesiftTeleporter.java:77: error: cannot find symbol
+  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/world/teleporter/ThesiftTeleporter.java:229: error: cannot find symbol
+  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:39: error: package javax.annotation does not exist
+  /home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/world/teleporter/ThesiftPortalShape.java:24: error: package javax.annotation does not exist
+Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:39: error: package javax.annotation does not exist
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/world/teleporter/ThesiftPortalShape.java:24: error: package javax.annotation does not exist
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:61: error: cannot find symbol
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:86: error: cannot find symbol
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:103: error: cannot find symbol
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/world/teleporter/ThesiftPortalShape.java:88: error: cannot find symbol
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:52: error: cannot find symbol
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:57: error: cannot find symbol
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:109: error: incompatible types: Optional<BlockPos> cannot be converted to BlockPos
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/block/ThesiftPortalBlock.java:120: error: incompatible types: Optional<FoundRectangle> cannot be converted to FoundRectangle
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/world/teleporter/ThesiftTeleporter.java:77: error: cannot find symbol
+/home/runner/work/wellspring-fabric-port/wellspring-fabric-port/src/main/java/net/mcreator/wellspring/world/teleporter/ThesiftTeleporter.java:229: error: cannot find symbol
+12 errors
+BUILD FAILED in 40s
 ```
 
 ## Server smoke test
