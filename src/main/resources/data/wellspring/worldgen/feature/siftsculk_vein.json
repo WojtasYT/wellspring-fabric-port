@@ -1,16 +1,16 @@
 {
-    "size":  10,
-    "targets":  [
-                    {
-                        "state":  {
-                                      "id":  "wellspring:siftsculk"
-                                  },
-                        "target":  {
-                                       "predicate_type":  "minecraft:tag_match",
-                                       "tag":  "wellspring:sift_ore_replaceables"
-                                   }
-                    }
-                ],
-    "type":  "minecraft:ore",
-    "discard_chance_on_air_exposure":  0.18
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.18,
+  "size": 10,
+  "targets": [
+    {
+      "state": {
+        "id": "wellspring:siftsculk"
+      },
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "wellspring:sift_ore_replaceables"
+      }
+    }
+  ]
 }

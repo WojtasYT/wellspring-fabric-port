@@ -7,6 +7,6 @@ import net.mcreator.wellspring.world.teleporter.ThesiftTeleporter;
 
 public class WellspringModDimensions {
 	public static void load() {
-		// POI handled via vanilla portal mechanics
+		ThesiftTeleporter.registerPointOfInterest();
 	}
 }

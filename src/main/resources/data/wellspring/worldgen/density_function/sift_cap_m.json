@@ -1,1 +1,17 @@
-{"left":92,"right":{"left":22,"right":{"y_scale":0,"noise":"wellspring:sift_mesa_cap","xz_scale":1,"type":"minecraft:noise"},"type":"minecraft:mul"},"type":"minecraft:add"}
+{
+  "type": "minecraft:cache_2d",
+  "input": {
+    "type": "minecraft:add",
+    "left": 92,
+    "right": {
+      "type": "minecraft:mul",
+      "left": 22,
+      "right": {
+        "type": "minecraft:noise",
+        "noise": "wellspring:sift_mesa_cap",
+        "xz_scale": 1,
+        "y_scale": 0
+      }
+    }
+  }
+}

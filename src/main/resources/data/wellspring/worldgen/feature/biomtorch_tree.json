@@ -1,46 +1,22 @@
 {
-  "minimum_size": {
-    "upper_size": 1,
-    "lower_size": 0,
-    "limit": 1,
-    "type": "minecraft:two_layers_feature_size"
-  },
-  "trunk_provider": {
-    "id": "wellspring:drzewo_siftowe_wood",
-    "axis": "y"
-  },
-  "foliage_placer": {
-    "radius": 2,
-    "offset": 0,
-    "height": 3,
-    "type": "minecraft:blob_foliage_placer"
-  },
   "type": "minecraft:tree",
   "ignore_vines": true,
-  "decorators": [
-    {
-      "type": "wellspring:biomtorch_tree_trunk_decorator"
-    },
-    {
-      "type": "wellspring:biomtorch_tree_leave_decorator"
-    }
-  ],
-  "trunk_placer": {
-    "height_rand_a": 2,
-    "height_rand_b": 0,
-    "type": "minecraft:straight_trunk_placer",
-    "base_height": 10
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size",
+    "limit": 1,
+    "lower_size": 0,
+    "upper_size": 1
   },
   "below_trunk_provider": {
     "type": "minecraft:rule_based",
     "rules": [
       {
         "if_true": {
+          "type": "minecraft:not",
           "predicate": {
-            "tag": "minecraft:cannot_replace_below_tree_trunk",
-            "type": "minecraft:matching_block_tag"
-          },
-          "type": "minecraft:not"
+            "type": "minecraft:matching_block_tag",
+            "tag": "minecraft:cannot_replace_below_tree_trunk"
+          }
         },
         "then": {
           "id": "wellspring:czerwonysculk"
@@ -48,10 +24,34 @@
       }
     ]
   },
+  "trunk_provider": {
+    "id": "wellspring:drzewo_siftowe_wood",
+    "axis": "y"
+  },
   "foliage_provider": {
     "id": "wellspring:drzewo_siftowe_leaves",
     "distance": "7",
     "persistent": "false",
     "waterlogged": "false"
-  }
+  },
+  "trunk_placer": {
+    "type": "minecraft:straight_trunk_placer",
+    "base_height": 10,
+    "height_rand_a": 2,
+    "height_rand_b": 0
+  },
+  "foliage_placer": {
+    "type": "minecraft:blob_foliage_placer",
+    "radius": 2,
+    "offset": 0,
+    "height": 3
+  },
+  "decorators": [
+    {
+      "type": "wellspring:biomtorch_tree_trunk_decorator"
+    },
+    {
+      "type": "wellspring:biomtorch_tree_leave_decorator"
+    }
+  ]
 }

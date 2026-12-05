@@ -1,1 +1,13 @@
-{"left":-0.28,"right":{"y_scale":0,"noise":"wellspring:sift_island_a","xz_scale":1,"type":"minecraft:noise"},"type":"minecraft:add"}
+{
+  "type": "minecraft:cache_2d",
+  "input": {
+    "type": "minecraft:add",
+    "left": -0.28,
+    "right": {
+      "type": "minecraft:noise",
+      "noise": "wellspring:sift_island_a",
+      "xz_scale": 1,
+      "y_scale": 0
+    }
+  }
+}

@@ -1,1 +1,4 @@
-{"type":"minecraft:add","left":"wellspring:sift_cav","right":0}
+{
+  "type": "minecraft:flat_cache",
+  "input": "wellspring:sift_cav"
+}

@@ -1,27 +1,27 @@
 {
-    "allowed_placement":  {
-                              "type":  "minecraft:matching_blocks",
-                              "blocks":  "minecraft:air"
-                          },
-    "layers":  [
-                   {
-                       "height":  {
-                                      "min_inclusive":  3,
-                                      "type":  "minecraft:uniform",
-                                      "max_inclusive":  9
-                                  },
-                       "provider":  {
-                                        "id":  "wellspring:drzewo_siftowe_log"
-                                    }
-                   },
-                   {
-                       "height":  2,
-                       "provider":  {
-                                        "id":  "wellspring:drzewo_siftowe_leaves"
-                                    }
-                   }
-               ],
-    "direction":  "down",
-    "type":  "minecraft:block_column",
-    "prioritize_tip":  false
+  "type": "minecraft:block_column",
+  "direction": "down",
+  "prioritize_tip": false,
+  "allowed_placement": {
+    "type": "minecraft:matching_blocks",
+    "blocks": "minecraft:air"
+  },
+  "layers": [
+    {
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 3,
+        "max_inclusive": 9
+      },
+      "provider": {
+        "id": "wellspring:drzewo_siftowe_log"
+      }
+    },
+    {
+      "height": 2,
+      "provider": {
+        "id": "wellspring:drzewo_siftowe_leaves"
+      }
+    }
+  ]
 }

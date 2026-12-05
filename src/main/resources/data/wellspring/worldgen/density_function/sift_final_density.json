@@ -1,1 +1,146 @@
-{"input":"minecraft:y","type":"minecraft:range_choice","when_in_range":{"left":{"left":{"left":{"left":{"left":{"left":{"cell_size_xz":1,"input":{"left":"wellspring:sift_ground","right":"wellspring:sift_carve","type":"minecraft:min"},"type":"minecraft:interpolated","cell_size_y":1},"right":{"input":"minecraft:y","type":"minecraft:range_choice","when_in_range":{"input":"wellspring:sift_cav_flat","type":"minecraft:range_choice","when_in_range":"wellspring:sift_ziggurat","max_exclusive":10,"min_inclusive":-0.28,"when_out_of_range":-1.0},"max_exclusive":50,"min_inclusive":4,"when_out_of_range":-1.0},"type":"minecraft:max"},"right":{"input":"minecraft:y","type":"minecraft:range_choice","when_in_range":"wellspring:sift_bridges","max_exclusive":44,"min_inclusive":30,"when_out_of_range":-1.0},"type":"minecraft:max"},"right":{"input":"minecraft:y","type":"minecraft:range_choice","when_in_range":"wellspring:sift_towers","max_exclusive":190,"min_inclusive":0,"when_out_of_range":-1.0},"type":"minecraft:max"},"right":{"input":"minecraft:y","type":"minecraft:range_choice","when_in_range":{"input":"wellspring:sift_cav_flat","type":"minecraft:range_choice","when_in_range":"wellspring:sift_cave_struct","max_exclusive":10,"min_inclusive":-0.28,"when_out_of_range":-1.0},"max_exclusive":112,"min_inclusive":4,"when_out_of_range":-1.0},"type":"minecraft:max"},"right":"wellspring:sift_surface_cap","type":"minecraft:max"},"right":"wellspring:sift_surface_fissure_gate","type":"minecraft:min"},"max_exclusive":114,"min_inclusive":66,"when_out_of_range":{"left":{"left":{"left":{"left":{"cell_size_xz":1,"input":{"left":"wellspring:sift_ground","right":"wellspring:sift_carve","type":"minecraft:min"},"type":"minecraft:interpolated","cell_size_y":1},"right":{"input":"minecraft:y","type":"minecraft:range_choice","when_in_range":{"input":"wellspring:sift_cav_flat","type":"minecraft:range_choice","when_in_range":"wellspring:sift_ziggurat","max_exclusive":10,"min_inclusive":-0.28,"when_out_of_range":-1.0},"max_exclusive":50,"min_inclusive":4,"when_out_of_range":-1.0},"type":"minecraft:max"},"right":{"input":"minecraft:y","type":"minecraft:range_choice","when_in_range":"wellspring:sift_bridges","max_exclusive":44,"min_inclusive":30,"when_out_of_range":-1.0},"type":"minecraft:max"},"right":{"input":"minecraft:y","type":"minecraft:range_choice","when_in_range":"wellspring:sift_towers","max_exclusive":190,"min_inclusive":0,"when_out_of_range":-1.0},"type":"minecraft:max"},"right":{"input":"minecraft:y","type":"minecraft:range_choice","when_in_range":{"input":"wellspring:sift_cav_flat","type":"minecraft:range_choice","when_in_range":"wellspring:sift_cave_struct","max_exclusive":10,"min_inclusive":-0.28,"when_out_of_range":-1.0},"max_exclusive":112,"min_inclusive":4,"when_out_of_range":-1.0},"type":"minecraft:max"}}
+{
+  "type": "minecraft:range_choice",
+  "input": "minecraft:y",
+  "min_inclusive": 66,
+  "max_exclusive": 114,
+  "when_in_range": {
+    "type": "minecraft:min",
+    "left": {
+      "type": "minecraft:max",
+      "left": {
+        "type": "minecraft:max",
+        "left": {
+          "type": "minecraft:max",
+          "left": {
+            "type": "minecraft:max",
+            "left": {
+              "type": "minecraft:max",
+              "left": {
+                "type": "minecraft:interpolated",
+                "input": {
+                  "type": "minecraft:min",
+                  "left": "wellspring:sift_ground",
+                  "right": "wellspring:sift_carve"
+                }
+              },
+              "right": {
+                "type": "minecraft:range_choice",
+                "input": "minecraft:y",
+                "min_inclusive": 4,
+                "max_exclusive": 50,
+                "when_in_range": {
+                  "type": "minecraft:range_choice",
+                  "input": "wellspring:sift_cav_flat",
+                  "min_inclusive": -0.28,
+                  "max_exclusive": 10,
+                  "when_in_range": "wellspring:sift_ziggurat",
+                  "when_out_of_range": -1.0
+                },
+                "when_out_of_range": -1.0
+              }
+            },
+            "right": {
+              "type": "minecraft:range_choice",
+              "input": "minecraft:y",
+              "min_inclusive": 30,
+              "max_exclusive": 44,
+              "when_in_range": "wellspring:sift_bridges",
+              "when_out_of_range": -1.0
+            }
+          },
+          "right": {
+            "type": "minecraft:range_choice",
+            "input": "minecraft:y",
+            "min_inclusive": 0,
+            "max_exclusive": 190,
+            "when_in_range": "wellspring:sift_towers",
+            "when_out_of_range": -1.0
+          }
+        },
+        "right": {
+          "type": "minecraft:range_choice",
+          "input": "minecraft:y",
+          "min_inclusive": 4,
+          "max_exclusive": 112,
+          "when_in_range": {
+            "type": "minecraft:range_choice",
+            "input": "wellspring:sift_cav_flat",
+            "min_inclusive": -0.28,
+            "max_exclusive": 10,
+            "when_in_range": "wellspring:sift_cave_struct",
+            "when_out_of_range": -1.0
+          },
+          "when_out_of_range": -1.0
+        }
+      },
+      "right": "wellspring:sift_surface_cap"
+    },
+    "right": "wellspring:sift_surface_fissure_gate"
+  },
+  "when_out_of_range": {
+    "type": "minecraft:max",
+    "left": {
+      "type": "minecraft:max",
+      "left": {
+        "type": "minecraft:max",
+        "left": {
+          "type": "minecraft:max",
+          "left": {
+            "type": "minecraft:interpolated",
+            "input": {
+              "type": "minecraft:min",
+              "left": "wellspring:sift_ground",
+              "right": "wellspring:sift_carve"
+            }
+          },
+          "right": {
+            "type": "minecraft:range_choice",
+            "input": "minecraft:y",
+            "min_inclusive": 4,
+            "max_exclusive": 50,
+            "when_in_range": {
+              "type": "minecraft:range_choice",
+              "input": "wellspring:sift_cav_flat",
+              "min_inclusive": -0.28,
+              "max_exclusive": 10,
+              "when_in_range": "wellspring:sift_ziggurat",
+              "when_out_of_range": -1.0
+            },
+            "when_out_of_range": -1.0
+          }
+        },
+        "right": {
+          "type": "minecraft:range_choice",
+          "input": "minecraft:y",
+          "min_inclusive": 30,
+          "max_exclusive": 44,
+          "when_in_range": "wellspring:sift_bridges",
+          "when_out_of_range": -1.0
+        }
+      },
+      "right": {
+        "type": "minecraft:range_choice",
+        "input": "minecraft:y",
+        "min_inclusive": 0,
+        "max_exclusive": 190,
+        "when_in_range": "wellspring:sift_towers",
+        "when_out_of_range": -1.0
+      }
+    },
+    "right": {
+      "type": "minecraft:range_choice",
+      "input": "minecraft:y",
+      "min_inclusive": 4,
+      "max_exclusive": 112,
+      "when_in_range": {
+        "type": "minecraft:range_choice",
+        "input": "wellspring:sift_cav_flat",
+        "min_inclusive": -0.28,
+        "max_exclusive": 10,
+        "when_in_range": "wellspring:sift_cave_struct",
+        "when_out_of_range": -1.0
+      },
+      "when_out_of_range": -1.0
+    }
+  }
+}

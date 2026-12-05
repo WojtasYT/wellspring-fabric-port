@@ -1,1 +1,67 @@
-{"left":{"left":{"left":0.2,"right":{"left":"wellspring:sift_floor","right":{"left":-1,"right":"minecraft:y","type":"minecraft:mul"},"type":"minecraft:add"},"type":"minecraft:mul"},"right":{"left":{"left":0.22,"right":{"left":"wellspring:sift_top","right":{"left":-1,"right":"minecraft:y","type":"minecraft:mul"},"type":"minecraft:add"},"type":"minecraft:mul"},"right":{"left":25,"right":{"left":{"left":"wellspring:sift_mass","right":0.24,"type":"minecraft:add"},"right":{"left":0.11,"right":{"y_scale":0.35,"noise":"wellspring:sift_fin","xz_scale":2.5,"type":"minecraft:noise"},"type":"minecraft:mul"},"type":"minecraft:add"},"type":"minecraft:mul"},"type":"minecraft:min"},"type":"minecraft:max"},"right":{"left":0.23,"right":{"y_scale":0.8,"noise":"wellspring:sift_detail","xz_scale":1,"type":"minecraft:noise"},"type":"minecraft:mul"},"type":"minecraft:add"}
+{
+  "type": "minecraft:add",
+  "left": {
+    "type": "minecraft:max",
+    "left": {
+      "type": "minecraft:mul",
+      "left": 0.2,
+      "right": {
+        "type": "minecraft:add",
+        "left": "wellspring:sift_floor",
+        "right": {
+          "type": "minecraft:mul",
+          "left": -1,
+          "right": "minecraft:y"
+        }
+      }
+    },
+    "right": {
+      "type": "minecraft:min",
+      "left": {
+        "type": "minecraft:mul",
+        "left": 0.22,
+        "right": {
+          "type": "minecraft:add",
+          "left": "wellspring:sift_top",
+          "right": {
+            "type": "minecraft:mul",
+            "left": -1,
+            "right": "minecraft:y"
+          }
+        }
+      },
+      "right": {
+        "type": "minecraft:mul",
+        "left": 25,
+        "right": {
+          "type": "minecraft:add",
+          "left": {
+            "type": "minecraft:add",
+            "left": "wellspring:sift_mass",
+            "right": 0.24
+          },
+          "right": {
+            "type": "minecraft:mul",
+            "left": 0.11,
+            "right": {
+              "type": "minecraft:noise",
+              "noise": "wellspring:sift_fin",
+              "xz_scale": 2.5,
+              "y_scale": 0.35
+            }
+          }
+        }
+      }
+    }
+  },
+  "right": {
+    "type": "minecraft:mul",
+    "left": 0.23,
+    "right": {
+      "type": "minecraft:noise",
+      "noise": "wellspring:sift_detail",
+      "xz_scale": 1,
+      "y_scale": 0.8
+    }
+  }
+}

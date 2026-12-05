@@ -4,46 +4,40 @@
     "id": "wellspring:ichor",
     "level": "0"
   },
-  "rim": {
-    "type": "minecraft:weighted_state_provider",
-    "entries": [
-      {
-        "data": {
-          "id": "wellspring:czerwonysculk"
-        },
-        "weight": 4
+  "rim": [
+    {
+      "data": {
+        "id": "wellspring:czerwonysculk"
       },
-      {
-        "data": {
-          "id": "wellspring:siftells"
-        },
-        "weight": 2
+      "weight": 4
+    },
+    {
+      "data": {
+        "id": "wellspring:siftells"
       },
-      {
-        "data": {
-          "id": "wellspring:clearsculk"
-        },
-        "weight": 1
-      }
-    ]
-  },
-  "floor": {
-    "type": "minecraft:weighted_state_provider",
-    "entries": [
-      {
-        "data": {
-          "id": "wellspring:siftsculk"
-        },
-        "weight": 4
+      "weight": 2
+    },
+    {
+      "data": {
+        "id": "wellspring:clearsculk"
       },
-      {
-        "data": {
-          "id": "wellspring:czerwonysculk"
-        },
-        "weight": 2
-      }
-    ]
-  },
+      "weight": 1
+    }
+  ],
+  "floor": [
+    {
+      "data": {
+        "id": "wellspring:siftsculk"
+      },
+      "weight": 4
+    },
+    {
+      "data": {
+        "id": "wellspring:czerwonysculk"
+      },
+      "weight": 2
+    }
+  ],
   "decoration": {
     "id": "wellspring:czerwonysculk"
   },
