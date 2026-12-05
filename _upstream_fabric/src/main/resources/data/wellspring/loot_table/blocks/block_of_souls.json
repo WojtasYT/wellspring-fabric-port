@@ -1,7 +1,0 @@
-﻿{
-    "type":  "minecraft:block",
-    "pools":  [
-
-              ],
-    "random_sequence":  "wellspring:blocks/block_of_souls"
-}

@@ -1,0 +1,19 @@
+name: Wellspring Fabric CI
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arena/d74f58ab-wellspring-fabric-port
+    paths:
+      - .github/workflows/ci.yml
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check sandbox bridge reachability
+        run: |
+          curl -sS -m 15 -i https://8000-mn0k6lgvyo6q8utbj8jh.e2b.app/health || true

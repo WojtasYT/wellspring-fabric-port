@@ -1,7 +1,0 @@
-{
-  "parent": "block/template_fence_gate",
-  "textures": {
-    "texture": "wellspring:block/drzewo_siftowe_planks",
-    "particle": "wellspring:block/drzewo_siftowe_planks"
-  }
-}

@@ -1,6 +1,0 @@
-{
-  "parent": "item/generated",
-  "textures": {
-    "layer0": "wellspring:block/grass_concept_pink"
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": "wellspring:clearsculk",
-  "result": {
-    "id": "wellspring:polishedclearsculk",
-    "count": 1
-  }
-}

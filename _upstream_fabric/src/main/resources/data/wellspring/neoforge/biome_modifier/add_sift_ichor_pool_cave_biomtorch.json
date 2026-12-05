@@ -1,6 +1,0 @@
-{
-  "type": "neoforge:add_features",
-  "biomes": "wellspring:biomtorch",
-  "features": "wellspring:sift_ichor_pool_cave_biomtorch",
-  "step": "lakes"
-}

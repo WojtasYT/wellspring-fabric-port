@@ -1,8 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    "#minecraft:substrate_overworld",
-    "minecraft:farmland",
-    "#wellspring:sift_vegetation_support"
-  ]
-}
