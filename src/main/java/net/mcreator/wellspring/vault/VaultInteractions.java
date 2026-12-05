@@ -44,16 +44,22 @@ public class VaultInteractions {
 			new Vault("jungle", () -> WellspringModItems.NOTEBLOCKZIELONY),
 			new Vault("fortress", () -> WellspringModItems.NOTEBLOCKCZERWONY));
 
-	@SubscribeEvent
-	public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-		ItemStack stack = event.getItemStack();
-		if (stack.isEmpty())
+	private static boolean initialized = false;
+
+	public static void init() {
+		if (initialized)
 			return;
-		Level level = event.getLevel();
-		BlockPos pos = event.getPos();
+		initialized = true;
+		UseBlockCallback.EVENT.register(VaultInteractions::onRightClickBlock);
+	}
+
+	private static InteractionResult onRightClickBlock(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
+		ItemStack stack = player.getItemInHand(hand);
+		if (stack.isEmpty())
+			return InteractionResult.PASS;
+		BlockPos pos = hitResult.getBlockPos();
 		BlockState state = level.getBlockState(pos);
 		Block block = state.getBlock();
-		Player player = event.getEntity();
 		for (Vault v : VAULTS) {
 			Block vaultBlock = VaultIds.block(v.name());
 			if (vaultBlock == null || vaultBlock != block)
@@ -61,27 +67,27 @@ public class VaultInteractions {
 			Item keyItem = VaultIds.key(v.name());
 			if (keyItem == null) {
 				LOGGER.warn("[Vault] brak klucza w rejestrze dla skarbca {}", v.name());
-				return;
+				return InteractionResult.PASS;
 			}
 			if (keyItem != stack.getItem()) {
-				if (isAnyKey(stack) && !level.isClientSide()) {
-					player.sendSystemMessage(Component.literal("Ten klucz nie pasuje do tego skarbca."));
-					event.setCancellationResult(InteractionResult.FAIL);
-					event.setCanceled(true);
+				if (isAnyKey(stack)) {
+					if (!level.isClientSide()) {
+						player.sendSystemMessage(Component.literal("Ten klucz nie pasuje do tego skarbca."));
+					}
+					return InteractionResult.FAIL;
 				}
-				return;
+				return InteractionResult.PASS;
 			}
-			event.setCancellationResult(InteractionResult.SUCCESS);
-			event.setCanceled(true);
-			if (level.isClientSide())
-				return;
-			if (!player.isCreative())
-				stack.shrink(1);
-			Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, new ItemStack(v.reward()));
-			level.playSound(null, pos, SoundEvents.VAULT_OPEN_SHUTTER, SoundSource.BLOCKS, 1.0F, 1.0F);
-			LOGGER.info("[Vault] {} otwarty przez {} na {}", v.name(), player.getName().getString(), pos.toShortString());
-			return;
+			if (!level.isClientSide()) {
+				if (!player.isCreative())
+					stack.shrink(1);
+				Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, new ItemStack(v.reward()));
+				level.playSound(null, pos, SoundEvents.VAULT_OPEN_SHUTTER, SoundSource.BLOCKS, 1.0F, 1.0F);
+				LOGGER.info("[Vault] {} otwarty przez {} na {}", v.name(), player.getName().getString(), pos.toShortString());
+			}
+			return InteractionResult.SUCCESS;
 		}
+		return InteractionResult.PASS;
 	}
 
 	private static boolean isAnyKey(ItemStack stack) {

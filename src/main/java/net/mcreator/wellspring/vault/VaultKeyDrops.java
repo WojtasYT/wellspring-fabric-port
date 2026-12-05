@@ -77,10 +77,10 @@ public class VaultKeyDrops {
 		if (source.getEntity() instanceof Player) {
 			Item key = null;
 			float chance = 0f;
-			if (victim.getType() == EntityType.PIGLIN_BRUTE) {
+			if (victim instanceof net.minecraft.world.entity.monster.piglin.PiglinBrute) {
 				key = VaultIds.key("bastion");
 				chance = BRUTE_CHANCE;
-			} else if (victim.getType() == EntityType.WARDEN) {
+			} else if (victim instanceof net.minecraft.world.entity.monster.warden.Warden) {
 				key = VaultIds.key("ancient");
 				chance = WARDEN_CHANCE;
 			}

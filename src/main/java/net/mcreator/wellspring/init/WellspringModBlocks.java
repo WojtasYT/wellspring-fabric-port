@@ -14,6 +14,7 @@ import net.mcreator.wellspring.block.*;
 import net.mcreator.wellspring.WellspringMod;
 
 import net.fabricmc.fabric.api.item.v1.BlockTransformerHelper;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 
 import java.util.function.Function;
 
@@ -110,6 +111,21 @@ public class WellspringModBlocks {
 		ORANGE_GRASS_SIFT = register("orange_grass_sift", OrangeGrassSiftBlock::new);
 		ICHOR_CAULDRON = register("ichor_cauldron", props -> new IchorCauldronBlock());
 		ICHOR_SOAKED_SOUL_SAND = register("ichor_soaked_soul_sand", props -> new IchorSoakedSoulSandBlock());
+		var fire = FlammableBlockRegistry.getDefaultInstance();
+		// (block, igniteOdds = NeoForge getFlammability, burnOdds = NeoForge getFireSpreadSpeed)
+		fire.add(DRZEWO_SIFTOWE_LOG, 5, 5);
+		fire.add(DRZEWO_SIFTOWE_WOOD, 5, 5);
+		fire.add(STRIPPED_DRZEWO_SIFTOWE_LOG, 5, 5);
+		fire.add(STRIPPED_DRZEWO_SIFTOWE_WOOD, 5, 5);
+		fire.add(DRZEWO_SIFTOWE_PLANKS, 20, 5);
+		fire.add(DRZEWO_SIFTOWE_STAIRS, 20, 5);
+		fire.add(DRZEWO_SIFTOWE_SLAB, 20, 5);
+		fire.add(DRZEWO_SIFTOWE_FENCE, 20, 5);
+		fire.add(DRZEWO_SIFTOWE_FENCE_GATE, 20, 5);
+		fire.add(DRZEWO_SIFTOWE_LEAVES, 60, 30);
+		fire.add(SIFTGRASS, 100, 60);
+		fire.add(SIFTWOODVINE, 3, 2);
+		fire.add(ICHOR, 1, 2);
 		BlockTransformerHelper.registerStripping(WellspringModBlocks.DRZEWO_SIFTOWE_LOG, WellspringModBlocks.STRIPPED_DRZEWO_SIFTOWE_LOG);
 		BlockTransformerHelper.registerStripping(WellspringModBlocks.DRZEWO_SIFTOWE_WOOD, WellspringModBlocks.STRIPPED_DRZEWO_SIFTOWE_WOOD);
 	}

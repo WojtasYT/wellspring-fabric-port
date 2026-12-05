@@ -8,6 +8,8 @@ import net.minecraft.server.MinecraftServer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -80,7 +82,7 @@ public class VaultPlacer {
 		initialized = true;
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
 			if (generated)
-				CHUNKS.add(new ChunkJob(level, chunk.getPos().x, chunk.getPos().z));
+				CHUNKS.add(new ChunkJob(level, chunk.getPos().x(), chunk.getPos().z()));
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			CHUNKS.clear();
@@ -177,7 +179,7 @@ public class VaultPlacer {
 				continue;
 			boolean inFortress = false;
 			for (Structure s : fortresses)
-				if (level.structureManager().getStructureWithPieceAt(pos, s).isValid()) {
+				if (level.structureManager().getStructureWithPieceAt(pos, HolderSet.direct(level.registryAccess().lookupOrThrow(Registries.STRUCTURE).wrapAsHolder(s))).isValid()) {
 					inFortress = true;
 					break;
 				}
@@ -220,7 +222,7 @@ public class VaultPlacer {
 				for (BlockPos pos : new ArrayList<>(c.getBlockEntities().keySet())) {
 					if (!box.isInside(pos) || !level.getBlockState(pos).is(Blocks.CHEST))
 						continue;
-					if (!level.structureManager().getStructureWithPieceAt(pos, t.structure).isValid())
+					if (!level.structureManager().getStructureWithPieceAt(pos, HolderSet.direct(level.registryAccess().lookupOrThrow(Registries.STRUCTURE).wrapAsHolder(t.structure))).isValid())
 						continue;
 					if (lowest == null || pos.getY() < lowest.getY() || (pos.getY() == lowest.getY() && (pos.getX() < lowest.getX() || (pos.getX() == lowest.getX() && pos.getZ() < lowest.getZ()))))
 						lowest = pos.immutable();
